@@ -1,0 +1,17 @@
+FIELD NOTES - TAPESHIFT SAMPLE
+
+In 1977 a home computer could load a game from a cassette in a few minutes.
+The tape held no files, only sound: a low tone for 0 and a high tone for 1.
+Press PLAY, wait for the leader tone, and the bytes came back.
+
+This note made the same trip. It was turned into tones, saved as a WAV,
+and decoded again from those samples alone. If you are reading it after
+a recovery, every byte matched its SHA-256 checksum.
+
+Things worth trying in Signal Lab:
+  * add hiss until Reed-Solomon has to correct bytes
+  * cut two dropouts and watch parity frames rebuild them
+  * speed the deck up by 5% and see the leader tone fix it
+  * push the noise past the limit and see an honest failure
+
+-- recorded by TapeShift, format v1

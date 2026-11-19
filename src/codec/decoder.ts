@@ -78,7 +78,20 @@ export interface DecodeReport {
   /** Recovered (still encrypted) container, kept only so the UI can retry a password without re-demodulating. */
   container?: Uint8Array;
   symbolPeriod?: number;
+  /** Real samples and decided symbols around the first sync word found (for the "see the bits" view). */
+  preview?: SymbolPreview;
   timings: { totalMs: number; parseMs: number; demodMs: number; framesMs: number; containerMs: number };
+}
+
+export interface SymbolPreview {
+  startSample: number;
+  samples: Float32Array;
+  /** Sampling instants relative to startSample, with decided bit and discriminator value. */
+  symbols: Array<{ pos: number; bit: number; soft: number }>;
+  /** Index into `symbols` of the first sync-word bit. */
+  syncStart: number;
+  sampleRate: number;
+  period: number;
 }
 
 export interface DecodeOptions {
@@ -435,6 +448,8 @@ export async function decodeRecording(wavBytes: Uint8Array, options: DecodeOptio
   report.totals = totals;
   const snrMedian = median(snrs);
   if (snrMedian !== undefined) report.snrDbEstimate = snrMedian;
+  const firstFound = [...byIndex.values()].filter((f) => !f.viaPrediction).sort((a, b) => a.bitStart - b.bitStart)[0];
+  if (firstFound) report.preview = buildPreview(samples, info.sampleRate, stream, firstFound.bitStart - 32);
   report.timings.framesMs = performance.now() - tFrames;
 
   if (!assembly.container) {
@@ -464,6 +479,18 @@ export async function decodeRecording(wavBytes: Uint8Array, options: DecodeOptio
   }
   report.timings.containerMs = performance.now() - tContainer;
   return done(report);
+}
+
+function buildPreview(samples: Float32Array, fs: number, stream: SymbolStream, syncBit: number): SymbolPreview | undefined {
+  const first = Math.max(0, syncBit - 6);
+  const last = Math.min(stream.count - 1, syncBit + 32 + 6);
+  if (last <= first) return undefined;
+  const T = stream.period;
+  const startSample = Math.max(0, Math.floor(stream.pos[first]! - T));
+  const endSample = Math.min(samples.length, Math.ceil(stream.pos[last]!));
+  const symbols: SymbolPreview['symbols'] = [];
+  for (let k = first; k <= last; k++) symbols.push({ pos: stream.pos[k]! - startSample, bit: stream.bits[k]!, soft: stream.soft[k]! });
+  return { startSample, samples: samples.slice(startSample, endSample), symbols, syncStart: syncBit - first, sampleRate: fs, period: T };
 }
 
 /** Second step for password-protected recordings: decrypt an already recovered container. */

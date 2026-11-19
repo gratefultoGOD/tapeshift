@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    @apply bg-stone-950 text-stone-200;
+    font-feature-settings: "tnum" 1, "ss01" 1;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-amber-400);
+    outline-offset: 2px;
+  }
+}
+
+@utility card {
+  @apply rounded-2xl border border-stone-800 bg-stone-900/60 shadow-[0_1px_0_0_rgba(255,255,255,0.03)_inset];
+}
+
+@utility label-caps {
+  @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-500;
+}
+
+@keyframes reel-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.reel {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+.reel.spinning {
+  animation: reel-spin 1.6s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reel.spinning {
+    animation: none;
+  }
+  * {
+    scroll-behavior: auto !important;
+    transition-duration: 0s !important;
+  }
+}

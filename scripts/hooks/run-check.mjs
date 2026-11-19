@@ -37,8 +37,22 @@ function tests(project) {
 
 function verify() {
   const lines = [typecheck()];
-  const lint = run(['node_modules/eslint/bin/eslint.js', '.', '--format', 'unix']);
-  lines.push(lint.code === 0 ? 'PASS lint' : `FAIL lint\n${head(lint.out, 15)}`);
+  // ESLint 10 removed the "unix" formatter; summarise the JSON report instead.
+  const lint = run(['node_modules/eslint/bin/eslint.js', '.', '--format', 'json']);
+  if (lint.code === 0) lines.push('PASS lint');
+  else {
+    let detail = head(lint.out, 15);
+    try {
+      const files = JSON.parse(lint.out);
+      detail = files
+        .flatMap((f) => f.messages.map((m) => `${f.filePath.replace(process.cwd(), '.')}:${m.line} ${m.ruleId ?? ''} ${m.message.split('\n')[0]}`))
+        .slice(0, 15)
+        .join('\n');
+    } catch {
+      /* keep raw output */
+    }
+    lines.push(`FAIL lint\n${detail}`);
+  }
   lines.push(tests('fast'), tests('slow'));
   const build = run(['node_modules/vite/bin/vite.js', 'build', '--logLevel', 'error']);
   lines.push(build.code === 0 ? 'PASS build' : `FAIL build\n${head(build.out, 15)}`);

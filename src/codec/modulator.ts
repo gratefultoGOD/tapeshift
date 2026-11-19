@@ -1,6 +1,7 @@
 /** Phase-continuous binary FSK modulator: whitened codewords -> Float32 audio at OUTPUT_SAMPLE_RATE. */
 import {
   FADE_S,
+  FRAME_BITS,
   LEAD_SILENCE_S,
   LEADER_S,
   OUTPUT_AMPLITUDE,
@@ -40,18 +41,26 @@ export function frameBits(codeword: Uint8Array): Uint8Array {
   return bits;
 }
 
-export function modulate(codewords: readonly Uint8Array[], profile: Profile, sampleRate: number): ModulatedSignal {
-  const sps = sampleRate / profile.baud;
+/** Exact output length for a given number of frames (used for pre-encode estimates). */
+export function signalLayout(profile: Profile, frameCount: number, sampleRate: number) {
   const leaderSymbols = Math.round(LEADER_S * profile.baud);
   const trailerToneSymbols = Math.round(TRAILER_TONE_S * profile.baud);
-  const perFrame = codewords.map(frameBits);
-  const frameSymbols = perFrame.reduce((a, b) => a + b.length, 0);
-  const symbolCount = leaderSymbols + frameSymbols + TRAILER_ALT_BITS + trailerToneSymbols;
-
+  const symbolCount = leaderSymbols + frameCount * FRAME_BITS + TRAILER_ALT_BITS + trailerToneSymbols;
   const lead = Math.round(LEAD_SILENCE_S * sampleRate);
   const tail = Math.round(TAIL_SILENCE_S * sampleRate);
-  const signalSamples = Math.round(symbolCount * sps);
-  const samples = new Float32Array(lead + signalSamples + tail);
+  const signalSamples = Math.round(symbolCount * (sampleRate / profile.baud));
+  return { leaderSymbols, trailerToneSymbols, symbolCount, lead, tail, signalSamples, totalSamples: lead + signalSamples + tail };
+}
+
+export function modulate(codewords: readonly Uint8Array[], profile: Profile, sampleRate: number): ModulatedSignal {
+  const sps = sampleRate / profile.baud;
+  const perFrame = codewords.map(frameBits);
+  const { leaderSymbols, trailerToneSymbols, symbolCount, lead, signalSamples, totalSamples } = signalLayout(
+    profile,
+    codewords.length,
+    sampleRate,
+  );
+  const samples = new Float32Array(totalSamples);
 
   let phase = 0;
   let symbol = 0;

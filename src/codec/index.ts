@@ -1,4 +1,15 @@
-export { encodeFile, type EncodeOptions, type EncodeResult, type EncodeStats } from './encoder';
+export {
+  encodeFile,
+  estimateEncoding,
+  type EncodeOptions,
+  type EncodeResult,
+  type EncodeStats,
+  type EncodingEstimate,
+} from './encoder';
+export { applyImpairments, type ImpairmentSettings, type ImpairmentResult } from './impairments';
+export { PRESETS, type ImpairmentPreset } from './presets';
+export { waveformPeaks, spectrogram, type WaveformPeaks, type Spectrogram } from './analysis';
+export { DEFAULT_KDF } from './crypto';
 export {
   decodeRecording,
   unlockContainer,
@@ -8,6 +19,7 @@ export {
   type FrameReport,
   type FrameStatus,
   type DecodeStage,
+  type SymbolPreview,
 } from './decoder';
 export type { RecoveredFile, FileInput } from './container';
 export type { FrameSpan } from './modulator';

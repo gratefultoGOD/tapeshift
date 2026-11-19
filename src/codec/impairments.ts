@@ -123,9 +123,13 @@ export function applyImpairments(input: Float32Array, fs: number, s: ImpairmentS
 
   const dropoutSpans: Array<[number, number]> = [];
   if (s.dropouts && s.dropouts.count > 0 && b > a) {
+    // Stratified placement: one dropout at a seeded position inside each of `count` equal segments,
+    // so dropouts spread across the recording like real tape defects instead of clustering.
     const len = Math.round((s.dropouts.lengthMs / 1000) * fs);
+    const seg = (b - a) / s.dropouts.count;
     for (let i = 0; i < s.dropouts.count; i++) {
-      const start = a + Math.floor(rand() * Math.max(1, b - a - len));
+      const lo = a + i * seg;
+      const start = Math.floor(lo + rand() * Math.max(1, seg - len));
       dropoutSpans.push([start, start + len]);
       x.fill(0, start, Math.min(x.length, start + len));
     }

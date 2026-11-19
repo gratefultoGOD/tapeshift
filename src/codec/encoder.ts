@@ -1,9 +1,19 @@
 import { sha256 } from './bytes';
-import { buildContainer, type FileInput } from './container';
-import type { KdfParams } from './crypto';
+import { buildContainer, chooseStoredData, COMPRESSION_DEFLATE, type FileInput } from './container';
+import { GCM_TAG_BYTES, NONCE_BYTES, SALT_BYTES, type KdfParams } from './crypto';
+import { TapeShiftError } from './errors';
+import { sanitizeFilename, sanitizeMime } from './filename';
 import { planFrames } from './frames';
-import { modulate, type FrameSpan } from './modulator';
-import { OUTPUT_SAMPLE_RATE, PROFILES, type ProfileId } from './profiles';
+import { modulate, signalLayout, type FrameSpan } from './modulator';
+import {
+  CHUNK_BYTES,
+  MAX_FILE_BYTES,
+  OUTPUT_SAMPLE_RATE,
+  parityFramesFor,
+  PROFILE_LIST,
+  PROFILES,
+  type ProfileId,
+} from './profiles';
 import { writeWav16 } from './wav';
 
 export interface EncodeOptions {
@@ -44,6 +54,45 @@ export interface EncodeResult {
   mime: string;
   sha256: Uint8Array;
   stats: EncodeStats;
+}
+
+export interface EncodingEstimate {
+  profile: ProfileId;
+  containerBytes: number;
+  compressed: boolean;
+  dataFrames: number;
+  parityFrames: number;
+  durationSec: number;
+  wavBytes: number;
+}
+
+/**
+ * Exact size and duration before encoding (no KDF run needed: encrypted sizes are fixed offsets).
+ * Mirrors buildContainer() and modulate(); encoder.test.ts checks it against real encodes.
+ */
+export function estimateEncoding(input: FileInput, encrypted: boolean): EncodingEstimate[] {
+  if (input.bytes.length > MAX_FILE_BYTES) throw new TapeShiftError('FILE_TOO_LARGE', 'File exceeds the size limit.');
+  const enc = new TextEncoder();
+  const nameLen = enc.encode(sanitizeFilename(input.name)).length;
+  const mimeLen = enc.encode(sanitizeMime(input.mime)).length;
+  const { stored, compression } = chooseStoredData(input.bytes);
+  const body = 1 + 4 + 32 + 1 + nameLen + 1 + mimeLen + stored.length + (encrypted ? GCM_TAG_BYTES : 0);
+  const header = 10 + (encrypted ? 1 + 4 + 1 + 1 + SALT_BYTES + NONCE_BYTES : 0) + 4;
+  const containerBytes = header + body;
+  const dataFrames = Math.ceil(containerBytes / CHUNK_BYTES);
+  const parityFrames = parityFramesFor(dataFrames);
+  return PROFILE_LIST.map((p) => {
+    const layout = signalLayout(p, dataFrames + parityFrames, OUTPUT_SAMPLE_RATE);
+    return {
+      profile: p.id,
+      containerBytes,
+      compressed: compression === COMPRESSION_DEFLATE,
+      dataFrames,
+      parityFrames,
+      durationSec: layout.totalSamples / OUTPUT_SAMPLE_RATE,
+      wavBytes: 44 + layout.totalSamples * 2,
+    };
+  });
 }
 
 export async function encodeFile(input: FileInput, options: EncodeOptions = {}): Promise<EncodeResult> {
