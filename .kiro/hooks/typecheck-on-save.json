@@ -1,0 +1,14 @@
+{
+  "version": "v1",
+  "hooks": [
+    {
+      "name": "typecheck-on-save",
+      "description": "After the agent saves a TypeScript file, type-check both tsconfig projects and report errors concisely.",
+      "trigger": "PostFileSave",
+      "matcher": "\\.(ts|tsx)$",
+      "action": { "type": "command", "command": "node scripts/hooks/run-check.mjs typecheck" },
+      "timeout": 120,
+      "enabled": true
+    }
+  ]
+}

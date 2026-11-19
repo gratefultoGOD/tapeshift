@@ -1,0 +1,14 @@
+node_modules/
+dist/
+coverage/
+playwright-report/
+test-results/
+*.log
+.DS_Store
+Thumbs.db
+# Scratch output from the CLI and benchmarks
+out/
+.tmp/
+# Python caches from the oracle scripts
+__pycache__/
+# NOTE: .kiro/ is intentionally tracked. Do not ignore it.
