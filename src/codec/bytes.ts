@@ -1,5 +1,6 @@
 import { TapeShiftError, type TapeShiftErrorCode } from './errors';
 
+
 /**
  * Bounded big-endian reader. Every read checks remaining length first and throws a
  * TapeShiftError (never a RangeError) so callers can treat malformed input uniformly.
@@ -141,8 +142,10 @@ export function toHex(bytes: Uint8Array): string {
   return s;
 }
 
-/** Web Crypto SHA-256 (available in browsers, workers and Node >= 19). */
+/** Web Crypto SHA-256 (available in browsers' secure contexts, workers and Node >= 19). */
 export async function sha256(bytes: Uint8Array): Promise<Uint8Array> {
-  const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>);
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) throw new TapeShiftError('CRYPTO_UNAVAILABLE', 'Web Crypto is not available (a secure context is required).');
+  const digest = await subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>);
   return new Uint8Array(digest);
 }

@@ -3,7 +3,7 @@
  * from audio editors: PCM 8/16/24/32-bit, IEEE float 32/64-bit, WAVE_FORMAT_EXTENSIBLE, 1-8 channels.
  */
 import { TapeShiftError } from './errors';
-import { MAX_AUDIO_SECONDS, MAX_SAMPLE_RATE, MAX_WAV_BYTES, MIN_SAMPLE_RATE } from './profiles';
+import { MAX_AUDIO_FRAMES, MAX_AUDIO_SECONDS, MAX_SAMPLE_RATE, MAX_WAV_BYTES, MIN_SAMPLE_RATE } from './profiles';
 
 const FORMAT_PCM = 1;
 const FORMAT_FLOAT = 3;
@@ -126,6 +126,8 @@ export function parseWav(bytes: Uint8Array): ParsedWav {
 
   const frames = Math.floor(dataLen / blockAlign);
   if (frames / sampleRate > MAX_AUDIO_SECONDS) throw new TapeShiftError('INPUT_TOO_LARGE', 'Recording is longer than 10 minutes.');
+  // Bound the Float32 buffer regardless of sample rate (review finding: 192 kHz x 600 s needed 461 MB).
+  if (frames > MAX_AUDIO_FRAMES) throw new TapeShiftError('INPUT_TOO_LARGE', 'Recording has too many samples to decode.');
   if (dataLen % blockAlign !== 0) warnings.push('data chunk ends with a partial sample frame.');
 
   const samples = new Float32Array(frames);

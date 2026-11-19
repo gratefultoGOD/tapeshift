@@ -36,6 +36,8 @@ describe('Argon2id vs argon2-cffi (libargon2) oracle', () => {
 describe('KDF parameter bounds (untrusted headers)', () => {
   const salt = new Uint8Array(16);
   it.each([
+    ['256 MiB (4x default; KDF runs before authentication)', { ...CHEAP, memoryKiB: 256 * 1024 }],
+    ['10 passes', { ...CHEAP, iterations: 10 }],
     ['huge memory', { ...CHEAP, memoryKiB: 4 * 1024 * 1024 }],
     ['tiny memory', { ...CHEAP, memoryKiB: 64 }],
     ['too many passes', { ...CHEAP, iterations: 200 }],
@@ -95,6 +97,17 @@ describe('password-protected containers (AES-256-GCM)', () => {
     const headerLen = 4 + 1 + 1 + 4 + 1 + 4 + 1 + 1 + 16 + 12;
     new DataView(bad.buffer).setUint32(headerLen, crc32(bad, 0, headerLen), false);
     await expect(openContainer(bad, 'pw')).rejects.toMatchObject({ code: 'AUTH_FAILED' });
+  });
+
+  it('accepts the default cost (the limit must not reject our own recordings)', () => {
+    expect(() => validateKdfParams({ id: KDF_ARGON2ID, memoryKiB: 65536, iterations: 3, parallelism: 1, salt: new Uint8Array(16) })).not.toThrow();
+  });
+
+  it('rejects trailing bytes after the declared body', async () => {
+    const c = await buildContainer(file, { password: 'pw', kdf: CHEAP });
+    const extended = new Uint8Array(c.bytes.length + 3);
+    extended.set(c.bytes);
+    await expect(openContainer(extended, 'pw')).rejects.toMatchObject({ code: 'CONTAINER_INVALID' });
   });
 
   it('works end to end through audio, with a separate unlock step', async () => {

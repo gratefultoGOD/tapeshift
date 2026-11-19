@@ -64,6 +64,15 @@ describe('specific recovery mechanisms', () => {
     expect(r.speedRatio).toBeCloseTo(0.95, 3);
   });
 
+  it.each(profiles)('recovers across the claimed +-10%% speed range (%s)', async (profile) => {
+    for (const speed of [0.9, 1.1]) {
+      const r = await run(profile, { seed: 1, speed });
+      expect(r.status, `speed ${speed}`).toBe('recovered');
+    }
+    // and fails honestly just beyond it
+    expect((await run(profile, { seed: 1, speed: 1.13 })).status).toBe('failed');
+  });
+
   it('reports an SNR estimate within 1.5 dB of the simulated SNR', async () => {
     for (const snr of [3, 10, 20]) {
       const r = await run('reliable', { seed: 2, noiseSnrDb: snr });

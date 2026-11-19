@@ -119,8 +119,8 @@ interface ProfileAttempt {
 }
 
 const SYNC_HI = 0x5555; // last 16 preamble bits: 0101...01
-/** Speed corrections beyond this are treated as a misdetection. */
-export const MAX_SPEED_DEVIATION = 0.1;
+/** Speed corrections beyond this are treated as a misdetection (the leader estimator is unambiguous to +-12.5%). */
+export const MAX_SPEED_DEVIATION = 0.12;
 const popcount32 = (v: number): number => {
   v = v - ((v >>> 1) & 0x55555555);
   v = (v & 0x33333333) + ((v >>> 2) & 0x33333333);

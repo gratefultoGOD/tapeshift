@@ -64,6 +64,8 @@ export const MAX_DATA_FRAMES = 200;
 export const MAX_TOTAL_FRAMES = 255;
 export const MAX_WAV_BYTES = 200 * 1024 * 1024;
 export const MAX_AUDIO_SECONDS = 600;
+/** 10 minutes at 48 kHz; caps the Float32 sample buffer at ~110 MiB whatever the sample rate. */
+export const MAX_AUDIO_FRAMES = 600 * 48_000;
 export const MIN_SAMPLE_RATE = 8_000;
 export const MAX_SAMPLE_RATE = 192_000;
 

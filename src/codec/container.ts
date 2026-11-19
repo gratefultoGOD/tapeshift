@@ -148,6 +148,14 @@ export function parseContainerHeader(bytes: Uint8Array): ParsedContainerHeader {
   const r = new ByteReader(bytes, 'CONTAINER_INVALID');
   const magic = r.bytesCopy(4, 'container magic');
   if (!bytesEqual(magic, CONTAINER_MAGIC)) throw new TapeShiftError('CONTAINER_INVALID', 'Container magic mismatch.');
+  // Verify the header CRC before trusting any field (layout length depends only on the encrypted flag).
+  const peekFlags = bytes[5] ?? 0;
+  const expectedHeaderLen = 10 + (peekFlags & FLAG_ENCRYPTED ? 35 : 0);
+  if (bytes.length < expectedHeaderLen + 4) throw new TapeShiftError('CONTAINER_INVALID', 'Container header is truncated.');
+  const crcView = new DataView(bytes.buffer, bytes.byteOffset + expectedHeaderLen, 4);
+  if (crc32(bytes, 0, expectedHeaderLen) !== crcView.getUint32(0, false)) {
+    throw new TapeShiftError('CONTAINER_INVALID', 'Container header CRC mismatch.');
+  }
   const version = r.u8('container version');
   if (version !== CONTAINER_VERSION) {
     throw new TapeShiftError('UNSUPPORTED_VERSION', `Container version ${version} is not supported.`);
@@ -172,9 +180,9 @@ export function parseContainerHeader(bytes: Uint8Array): ParsedContainerHeader {
     validateKdfParams(kdf);
   }
   const headerLen = r.position;
-  const storedCrc = r.u32('header CRC');
-  if (crc32(bytes, 0, headerLen) !== storedCrc) throw new TapeShiftError('CONTAINER_INVALID', 'Container header CRC mismatch.');
-  if (r.remaining < bodyLength) throw new TapeShiftError('CONTAINER_INVALID', 'Container body is truncated.');
+  r.u32('header CRC'); // verified above
+  // Exact length: trailing bytes would sit outside both the GCM additional data and the ciphertext.
+  if (r.remaining !== bodyLength) throw new TapeShiftError('CONTAINER_INVALID', 'Container body length does not match.');
   return { version, encrypted, bodyLength, headerBytes: bytes.slice(0, headerLen + 4), ...(kdf ? { kdf } : {}), ...(nonce ? { nonce } : {}) };
 }
 

@@ -3,6 +3,7 @@ import fc from 'fast-check';
 import { deflateSync } from 'fflate';
 import { boundedInflate, buildContainer, openContainer, parseContainerHeader, writeHeader } from './container';
 import { ByteWriter, sha256 } from './bytes';
+import { crc32 } from './crc32';
 import { TapeShiftError } from './errors';
 import { seededBytes } from './prng';
 
@@ -24,11 +25,19 @@ describe('container v1', () => {
     await expect(openContainer(bad)).rejects.toMatchObject({ code: 'CONTAINER_INVALID' });
   });
 
-  it('rejects unknown versions with UNSUPPORTED_VERSION', async () => {
+  it('rejects unknown versions with UNSUPPORTED_VERSION (when the header CRC is valid)', async () => {
     const c = await buildContainer({ bytes: text('x'), name: 'x' });
     const bad = c.bytes.slice();
     bad[4] = 2;
+    new DataView(bad.buffer).setUint32(10, crc32(bad, 0, 10), false);
     await expect(openContainer(bad)).rejects.toMatchObject({ code: 'UNSUPPORTED_VERSION' });
+  });
+
+  it('reports a corrupted version byte as corruption, not as a newer version', async () => {
+    const c = await buildContainer({ bytes: text('x'), name: 'x' });
+    const bad = c.bytes.slice();
+    bad[4] = 2;
+    await expect(openContainer(bad)).rejects.toMatchObject({ code: 'CONTAINER_INVALID' });
   });
 
   it('reports INTEGRITY_MISMATCH when stored data does not match its SHA-256', async () => {

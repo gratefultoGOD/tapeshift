@@ -22,8 +22,11 @@ export interface KdfParams {
 /** RFC 9106 second recommended option uses 64 MiB; t = 3, p = 1 suits single-threaded WASM. */
 export const DEFAULT_KDF: Omit<KdfParams, 'salt'> = { id: KDF_ARGON2ID, memoryKiB: 64 * 1024, iterations: 3, parallelism: 1 };
 
-/** Bounds applied to untrusted headers so a crafted file cannot request huge memory or time. */
-export const KDF_LIMITS = { minMemoryKiB: 8 * 1024, maxMemoryKiB: 256 * 1024, maxIterations: 10, maxParallelism: 4 } as const;
+/**
+ * Bounds applied to untrusted headers. The KDF runs before authentication, so a crafted file must not be able
+ * to request more than ~1.3x the default work (review finding: 256 MiB x 10 passes was ~14x the default time).
+ */
+export const KDF_LIMITS = { minMemoryKiB: 8 * 1024, maxMemoryKiB: 64 * 1024, maxIterations: 4, maxParallelism: 4 } as const;
 
 export function validateKdfParams(k: KdfParams): void {
   const ok =
@@ -54,15 +57,20 @@ function randomBytes(n: number): Uint8Array {
 /** Raw 32-byte Argon2id output. Exported for oracle tests; production code uses deriveKey(). */
 export async function argon2idRaw(password: string, kdf: KdfParams): Promise<Uint8Array> {
   validateKdfParams(kdf);
-  return argon2id({
-    password: new TextEncoder().encode(password.normalize('NFC')),
-    salt: kdf.salt,
-    parallelism: kdf.parallelism,
-    iterations: kdf.iterations,
-    memorySize: kdf.memoryKiB,
-    hashLength: 32,
-    outputType: 'binary',
-  });
+  try {
+    return await argon2id({
+      password: new TextEncoder().encode(password.normalize('NFC')),
+      salt: kdf.salt,
+      parallelism: kdf.parallelism,
+      iterations: kdf.iterations,
+      memorySize: kdf.memoryKiB,
+      hashLength: 32,
+      outputType: 'binary',
+    });
+  } catch {
+    // e.g. the browser refuses to grow WebAssembly memory; never leak a raw RangeError.
+    throw new TapeShiftError('CRYPTO_UNAVAILABLE', 'Key derivation could not run in this browser (not enough memory).');
+  }
 }
 
 export async function deriveKey(password: string, kdf: KdfParams): Promise<CryptoKey> {
@@ -108,6 +116,8 @@ export async function decryptBody(
   nonce: Uint8Array,
   header: Uint8Array,
 ): Promise<Uint8Array> {
+  // Reject impossible ciphertexts before paying for the KDF.
+  if (ciphertext.length < GCM_TAG_BYTES) throw new TapeShiftError('CONTAINER_INVALID', 'Encrypted body is shorter than its tag.');
   const key = await deriveKey(password, kdf);
   try {
     const pt = await subtle().decrypt(
