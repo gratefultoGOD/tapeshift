@@ -3,12 +3,14 @@
   "hooks": [
     {
       "name": "codec-tests-on-save",
-      "description": "After the agent saves a codec source or test file, run the fast Vitest project (unit, property and clean round-trip tests).",
       "trigger": "PostFileSave",
+      "description": "After the agent saves a codec source or test file, run the fast Vitest project (unit, property and clean round-trip tests).",
       "matcher": "src[\\\\/]codec[\\\\/].*\\.ts$",
-      "action": { "type": "command", "command": "node scripts/hooks/run-check.mjs codec-tests" },
-      "timeout": 180,
-      "enabled": true
+      "action": {
+        "type": "command",
+        "command": "node scripts/hooks/run-check.mjs codec-tests",
+        "timeout": 180
+      }
     }
   ]
 }

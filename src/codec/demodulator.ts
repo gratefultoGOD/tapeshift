@@ -239,6 +239,15 @@ export function recoverSymbols(disc: Discriminator, nominalPeriod: number, opts:
     return interp(amp, x) >= threshold ? interp(d, x) : 0;
   };
 
+  // Loop-freeze level: half the median tone amplitude of the active audio. Noise inside a dropout passes the
+  // presence threshold at moderate SNR; without this the PI loop would integrate noise into T (review finding:
+  // up to 6 symbols of slip across a 400 ms dropout at 12 dB SNR).
+  const active: number[] = [];
+  const pick = Math.max(1, Math.floor(amp.length / 20_000));
+  for (let i = 0; i < amp.length; i += pick) if (amp[i]! >= threshold) active.push(amp[i]!);
+  active.sort((a, b) => a - b);
+  const freezeBelow = active.length > 0 ? 0.5 * active[Math.floor(active.length / 2)]! : Infinity;
+
   let first = 0;
   while (first < amp.length && amp[first]! < threshold) first++;
   const empty: SymbolStream = {
@@ -276,7 +285,7 @@ export function recoverSymbols(disc: Discriminator, nominalPeriod: number, opts:
         y = val(t);
         acquire = false;
       }
-    } else if (y !== 0 && yPrev !== 0) {
+    } else if (y !== 0 && yPrev !== 0 && interp(amp, t / stride) >= freezeBelow) {
       const yMid = val(t - T / 2);
       let err = yMid * (y - yPrev) * (W / 8); // ~ timing error in samples, positive = late
       if (err > T / 4) err = T / 4;

@@ -82,7 +82,7 @@ export function AboutPage() {
           <ul className="space-y-2 text-sm leading-relaxed text-stone-400">
             {[
               'Real cassette decks have not been tested yet. Results come from WAV files and a simulated channel.',
-              'Small files only: 16 KiB at most. Audio is a slow medium (about 650–1300 bit/s of file data).',
+              'Small files only: 16 KiB at most. Audio is a slow medium: about 500–1,400 bit/s of file data, measured, depending on file size and profile.',
               'Speed correction assumes a steady speed. Strong wow and flutter are not modelled.',
               'Microphone and line-in decoding are on the roadmap, not in this version.',
               'Lossy formats (MP3, AAC) are not accepted directly; convert to WAV first.',

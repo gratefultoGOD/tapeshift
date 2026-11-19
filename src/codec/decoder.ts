@@ -381,21 +381,28 @@ export async function decodeRecording(wavBytes: Uint8Array, options: DecodeOptio
   for (const f of consistent) if (!byIndex.has(f.decoded.frame.header.index)) byIndex.set(f.decoded.frame.header.index, f);
 
   // Predicted-position retry for frames whose sync word was damaged.
+  // Predictions come from the nearest decoded frame before and after the gap (a dropout between an anchor and the
+  // missing frame can slip the symbol count by a few bits), tried at +-6 bits. RS + CRC + header checks make a
+  // false accept negligible.
   const anchors = [...byIndex.values()].sort((a, b) => a.bitStart - b.bitStart);
+  const OFFSETS = [0, -1, 1, -2, 2, -3, 3, -4, 4, -5, 5, -6, 6];
   for (let idx = 0; idx < total; idx++) {
     if (byIndex.has(idx) || anchors.length === 0) continue;
-    let nearest = anchors[0]!;
-    for (const a of anchors) {
-      if (Math.abs(a.decoded.frame.header.index - idx) < Math.abs(nearest.decoded.frame.header.index - idx)) nearest = a;
-    }
-    const predicted = nearest.bitStart + (idx - nearest.decoded.frame.header.index) * FRAME_BITS;
-    for (const off of [0, -1, 1, -2, 2]) {
-      const hit = tryFrameAt(stream, predicted + off);
-      if (!hit) continue;
-      const h = hit.decoded.frame.header;
-      if (h.index === idx && h.streamId === ref.streamId && h.dataFrames === D && h.parityFrames === P) {
-        byIndex.set(idx, { bitStart: predicted + off, ...hit, syncErrors: -1, viaPrediction: true });
-        break;
+    const before = anchors.filter((a) => a.decoded.frame.header.index < idx).pop();
+    const after = anchors.find((a) => a.decoded.frame.header.index > idx);
+    const near = [before, after]
+      .filter((a): a is FoundFrame => a !== undefined)
+      .sort((a, b) => Math.abs(a.decoded.frame.header.index - idx) - Math.abs(b.decoded.frame.header.index - idx));
+    search: for (const anchor of near) {
+      const predicted = anchor.bitStart + (idx - anchor.decoded.frame.header.index) * FRAME_BITS;
+      for (const off of OFFSETS) {
+        const hit = tryFrameAt(stream, predicted + off);
+        if (!hit) continue;
+        const h = hit.decoded.frame.header;
+        if (h.index === idx && h.streamId === ref.streamId && h.dataFrames === D && h.parityFrames === P) {
+          byIndex.set(idx, { bitStart: predicted + off, ...hit, syncErrors: -1, viaPrediction: true });
+          break search;
+        }
       }
     }
   }

@@ -14,7 +14,7 @@ export function Button({
     <button
       type="button"
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-xl font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50',
+        'inline-flex items-center justify-center gap-2 rounded-xl font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50',
         size === 'sm' && 'h-8 px-3 text-sm',
         size === 'md' && 'h-10 px-4 text-sm',
         size === 'lg' && 'h-12 px-6 text-base',
@@ -35,7 +35,7 @@ export function Card({ title, actions, children, className }: { title?: ReactNod
   return (
     <section className={cx('card p-5', className)}>
       {(title || actions) && (
-        <header className="mb-4 flex items-center justify-between gap-3">
+        <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
           {title && <h2 className="text-[15px] font-semibold text-stone-100">{title}</h2>}
           {actions}
         </header>
@@ -59,7 +59,7 @@ export function Badge({ tone = 'neutral', children }: { tone?: 'neutral' | 'good
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium',
+        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap',
         tone === 'neutral' && 'bg-stone-800 text-stone-300',
         tone === 'good' && 'bg-emerald-500/15 text-emerald-300',
         tone === 'warn' && 'bg-amber-500/15 text-amber-300',

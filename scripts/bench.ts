@@ -38,28 +38,37 @@ out('Channel: the seeded simulator in `src/codec/impairments.ts`. SNR is signal 
 out('"Raw BER" counts channel bit errors in frames that decoded (re-encoded codeword vs received bits). "Recovered" means SHA-256 matched.');
 out();
 
-out('## White noise');
+out('## White noise (5 seeds per row)');
 out();
-out('| SNR (dB) | Reliable: recovered | Reliable: raw BER | Reliable: RS-corrected bytes | Fast: recovered | Fast: raw BER | Fast: RS-corrected bytes |');
-out('| ---: | :---: | ---: | ---: | :---: | ---: | ---: |');
+out('Theory column: non-coherent binary FSK, P_b = ½·exp(−E_b/2N₀), with E_b/N₀ = SNR + 10·log₁₀(samples per bit / 2).');
 const SEEDS = [1, 2, 3, 4, 5];
-for (const snr of [12, 9, 6, 3, 1, 0, -1, -2, -3, -4, -6]) {
-  const cells: string[] = [];
-  for (const p of profiles) {
+for (const p of profiles) {
+  const spb = 48000 / (p === 'reliable' ? 1200 : 2400);
+  out();
+  out(`### ${p} (${spb} samples per bit)`);
+  out();
+  out('| SNR (dB) | E_b/N₀ (dB) | Recovered | Raw BER measured | Raw BER theory | RS-corrected bytes | Frames rebuilt |');
+  out('| ---: | ---: | :---: | ---: | ---: | ---: | ---: |');
+  for (const snr of [12, 6, 3, 1, 0, -1, -2, -3, -4, -6]) {
     let rec = 0;
     let errs = 0;
     let bits = 0;
     let corr = 0;
+    let rebuilt = 0;
     for (const seed of SEEDS) {
       const { ok, r } = await trial(p, { seed, noiseSnrDb: snr });
       if (ok) rec++;
       errs += r.totals.rawBitErrors;
       bits += r.totals.bitsChecked;
       corr += r.totals.correctedBytes;
+      rebuilt += r.totals.framesRebuilt;
     }
-    cells.push(`${rec}/${SEEDS.length}`, bits ? (errs / bits).toExponential(1) : 'n/a', `${corr}`);
+    const ebn0Db = snr + 10 * Math.log10(spb / 2);
+    const theory = 0.5 * Math.exp(-Math.pow(10, ebn0Db / 10) / 2);
+    out(
+      `| ${snr} | ${ebn0Db.toFixed(1)} | ${rec}/${SEEDS.length} | ${bits ? (errs / bits).toExponential(1) : 'n/a (no frame decoded)'} | ${theory.toExponential(1)} | ${corr} | ${rebuilt} |`,
+    );
   }
-  out(`| ${snr} | ${cells.join(' | ')} |`);
 }
 out();
 

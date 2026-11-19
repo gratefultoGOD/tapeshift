@@ -313,7 +313,7 @@ export function StorePage({
             <Card title="Encoding report">
               <div className="grid grid-cols-2 gap-2 md:grid-cols-4">
                 <Stat label="Duration" value={formatDuration(result.stats.durationSec)} />
-                <Stat label="Audio" value="48 kHz · 16-bit · mono" hint="PCM WAV, fmt + data only" />
+                <Stat label="Audio" value="48 kHz · 16-bit" hint="mono PCM WAV, fmt + data only" />
                 <Stat label="Symbol rate" value={`${result.stats.baud} baud`} hint="gross, 1 bit per symbol" />
                 <Stat label="File data rate" value={`${Math.round(result.stats.netBitsPerSecond)} bit/s`} hint="original bits ÷ duration" />
                 <Stat
@@ -321,7 +321,11 @@ export function StorePage({
                   value={Number.isFinite(result.stats.overheadRatio) ? `×${result.stats.overheadRatio.toFixed(2)}` : 'n/a'}
                   hint="on-air bits per file bit"
                 />
-                <Stat label="Frames" value={`${result.stats.dataFrames} + ${result.stats.parityFrames}`} hint="data + parity (any 2+ can be lost)" />
+                <Stat
+                  label="Frames"
+                  value={`${result.stats.dataFrames} + ${result.stats.parityFrames}`}
+                  hint={`data + parity · any ${result.stats.parityFrames} may be lost`}
+                />
                 <Stat label="WAV size" value={formatBytes(result.stats.wavBytes)} hint={`${result.stats.wavBytes.toLocaleString('en-US')} bytes`} />
                 <Stat label="Encode time" value={formatMs(result.stats.encodeMs)} />
               </div>

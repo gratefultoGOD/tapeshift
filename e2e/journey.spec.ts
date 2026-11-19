@@ -133,3 +133,26 @@ test('password protection: locked, wrong password, right password', async ({ bro
   await shot(b, '06-password-unlocked');
   await ctxB.close();
 });
+
+test('mobile layout: no horizontal overflow on any tab (390 x 844)', async ({ browser }) => {
+  const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
+  const page = await ctx.newPage();
+  const errors = watchConsole(page);
+  await page.goto('/');
+  await page.getByRole('button', { name: 'field-notes.txt' }).click();
+  await page.getByRole('button', { name: /Store to tape/ }).click();
+  await expect(page.getByText('Recording ready')).toBeVisible();
+  const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+  expect(await overflow()).toBeLessThanOrEqual(0);
+  await shot(page, '07-mobile-store');
+  for (const tab of [/Recover from Tape/, /Signal Lab/, /How it works/]) {
+    await page.getByRole('tab', { name: tab }).click();
+    expect(await overflow(), `overflow on ${tab}`).toBeLessThanOrEqual(0);
+  }
+  await page.getByRole('tab', { name: /Recover from Tape/ }).click();
+  await page.getByRole('button', { name: /Clean recording/ }).click();
+  await expect(page.getByText('Recovered and verified')).toBeVisible({ timeout: 60_000 });
+  expect(await overflow()).toBeLessThanOrEqual(0);
+  expect(errors).toEqual([]);
+  await ctx.close();
+});

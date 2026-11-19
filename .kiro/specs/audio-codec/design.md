@@ -107,9 +107,9 @@ Header (clear, also used as AES-GCM additional data)
   6  4  body length (<= 16,384 + 512)
   [encrypted only]
   10 1  KDF id = 1 (Argon2id v1.3)
-  11 4  memory KiB (8,192..262,144)
-  15 1  iterations (1..10)
-  16 1  parallelism (1..4)
+  11 4  memory KiB (8,192..65,536; encoder default 65,536)
+  15 1  iterations (1..4; default 3)
+  16 1  parallelism (1..4; default 1)
   17 16 salt
   33 12 AES-GCM nonce
   .. 4  CRC-32 of header bytes before it
@@ -126,6 +126,10 @@ Body (plaintext, or AES-256-GCM ciphertext || 16-byte tag)
 
 Filename and MIME sit inside the body so they are encrypted when a password is used.
 
+Parsing order (hardened after the security review): verify the header CRC first, then interpret fields, require the
+body to be exactly `body length` bytes, bound KDF cost (the KDF runs before GCM can authenticate), and reject a body
+shorter than the GCM tag before deriving a key.
+
 ## DSP design
 
 1. **Front end.** Mix channels to mono, convert to float in [-1, 1], 2nd-order high-pass at 0.3 x space frequency
@@ -134,9 +138,10 @@ Filename and MIME sit inside the body so they are encrypted when a password is u
    amplitude estimates a0, a1. Discriminator d = (a1^2 - a0^2) / (a1^2 + a0^2), in [-1, 1], independent of gain.
    Where the signal amplitude is under the presence threshold (10% of the 90th percentile, at least -54 dBFS), d = 0.
    d is stored at a stride of max(1, floor(W/20)) samples to bound memory.
-3. **Speed estimate.** The leader is a steady mark tone. The phase advance of the mark correlator between 1/(0.1 f_mark)
-   blocks gives the leader frequency; ratio = f_measured / f_mark. Tones and symbol period are scaled by it.
-   If no leader is found the ratio is 1.
+3. **Speed estimate.** The leader is a steady mark tone. The phase advance of the mark correlator between blocks of
+   4 mark cycles gives the leader frequency (unambiguous to +-12.5%); ratio = f_measured / f_mark, accepted within +-12%.
+   Tones and symbol period are scaled by it. If no leader is found the ratio is 1.
+   (Revised after `npm run bench` showed recovery stopping at +-8%; the first version used 10-cycle blocks, +-5%.)
 4. **Timing recovery.** Gardner timing-error detector on d with a proportional-integral loop:
    e = d(t - T/2) * (d(t) - d(t - T)); t += T - Kp * e * W / 8; T -= Ki * e * W / 8, with T clamped to +-8%.
    Positive e means sampling late. One soft symbol per step: value d(t) and position t.

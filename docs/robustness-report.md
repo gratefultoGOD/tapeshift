@@ -6,21 +6,39 @@ Payload: 2,048 random bytes (incompressible, seed 2026) → 17 data + 3 parity f
 Channel: the seeded simulator in `src/codec/impairments.ts`. SNR is signal power over the active audio divided by white-noise power across the full 0–24 kHz band.
 "Raw BER" counts channel bit errors in frames that decoded (re-encoded codeword vs received bits). "Recovered" means SHA-256 matched.
 
-## White noise
+## White noise (5 seeds per row)
 
-| SNR (dB) | Reliable: recovered | Reliable: raw BER | Reliable: RS-corrected bytes | Fast: recovered | Fast: raw BER | Fast: RS-corrected bytes |
-| ---: | :---: | ---: | ---: | :---: | ---: | ---: |
-| 12 | 5/5 | 0.0e+0 | 0 | 5/5 | 0.0e+0 | 0 |
-| 9 | 5/5 | 0.0e+0 | 0 | 5/5 | 0.0e+0 | 0 |
-| 6 | 5/5 | 0.0e+0 | 0 | 5/5 | 0.0e+0 | 0 |
-| 3 | 5/5 | 0.0e+0 | 0 | 5/5 | 1.4e-5 | 2 |
-| 1 | 5/5 | 6.9e-6 | 1 | 5/5 | 1.0e-3 | 147 |
-| 0 | 5/5 | 2.7e-5 | 4 | 5/5 | 3.5e-3 | 498 |
-| -1 | 5/5 | 1.9e-4 | 28 | 3/5 | 9.1e-3 | 1069 |
-| -2 | 5/5 | 1.0e-3 | 148 | 0/5 | n/a | 0 |
-| -3 | 5/5 | 4.0e-3 | 583 | 0/5 | n/a | 0 |
-| -4 | 0/5 | 9.9e-3 | 989 | 0/5 | n/a | 0 |
-| -6 | 0/5 | n/a | 0 | 0/5 | n/a | 0 |
+Theory column: non-coherent binary FSK, P_b = ½·exp(−E_b/2N₀), with E_b/N₀ = SNR + 10·log₁₀(samples per bit / 2).
+
+### reliable (40 samples per bit)
+
+| SNR (dB) | E_b/N₀ (dB) | Recovered | Raw BER measured | Raw BER theory | RS-corrected bytes | Frames rebuilt |
+| ---: | ---: | :---: | ---: | ---: | ---: | ---: |
+| 12 | 25.0 | 5/5 | 0.0e+0 | 7.4e-70 | 0 | 0 |
+| 6 | 19.0 | 5/5 | 0.0e+0 | 2.6e-18 | 0 | 0 |
+| 3 | 16.0 | 5/5 | 0.0e+0 | 1.1e-9 | 0 | 0 |
+| 1 | 14.0 | 5/5 | 6.9e-6 | 1.7e-6 | 1 | 0 |
+| 0 | 13.0 | 5/5 | 2.7e-5 | 2.3e-5 | 4 | 0 |
+| -1 | 12.0 | 5/5 | 1.9e-4 | 1.8e-4 | 28 | 0 |
+| -2 | 11.0 | 5/5 | 1.0e-3 | 9.1e-4 | 149 | 0 |
+| -3 | 10.0 | 5/5 | 4.0e-3 | 3.3e-3 | 583 | 0 |
+| -4 | 9.0 | 0/5 | 9.9e-3 | 9.3e-3 | 966 | 0 |
+| -6 | 7.0 | 0/5 | n/a (no frame decoded) | 4.1e-2 | 0 | 0 |
+
+### fast (20 samples per bit)
+
+| SNR (dB) | E_b/N₀ (dB) | Recovered | Raw BER measured | Raw BER theory | RS-corrected bytes | Frames rebuilt |
+| ---: | ---: | :---: | ---: | ---: | ---: | ---: |
+| 12 | 22.0 | 5/5 | 0.0e+0 | 1.9e-35 | 0 | 0 |
+| 6 | 16.0 | 5/5 | 0.0e+0 | 1.1e-9 | 0 | 0 |
+| 3 | 13.0 | 5/5 | 1.4e-5 | 2.3e-5 | 2 | 0 |
+| 1 | 11.0 | 5/5 | 1.0e-3 | 9.2e-4 | 148 | 0 |
+| 0 | 10.0 | 5/5 | 3.5e-3 | 3.4e-3 | 495 | 0 |
+| -1 | 9.0 | 3/5 | 9.1e-3 | 9.4e-3 | 1069 | 7 |
+| -2 | 8.0 | 0/5 | n/a (no frame decoded) | 2.1e-2 | 0 | 0 |
+| -3 | 7.0 | 0/5 | n/a (no frame decoded) | 4.1e-2 | 0 | 0 |
+| -4 | 6.0 | 0/5 | n/a (no frame decoded) | 6.8e-2 | 0 | 0 |
+| -6 | 4.0 | 0/5 | n/a (no frame decoded) | 1.4e-1 | 0 | 0 |
 
 ## Playback speed (leader-tone speed estimate)
 
@@ -63,11 +81,11 @@ Channel: the seeded simulator in `src/codec/impairments.ts`. SNR is signal power
 
 | File | Profile | Audio | WAV | Encode | Decode | Decode speed |
 | ---: | --- | ---: | ---: | ---: | ---: | ---: |
-| 1 KiB | reliable | 15.8 s | 1.4 MiB | 39 ms | 45 ms | 353× real time |
-| 1 KiB | fast | 8.7 s | 0.8 MiB | 10 ms | 23 ms | 376× real time |
-| 4 KiB | reliable | 50.4 s | 4.6 MiB | 92 ms | 60 ms | 839× real time |
-| 4 KiB | fast | 26.0 s | 2.4 MiB | 36 ms | 48 ms | 539× real time |
-| 16 KiB | reliable | 188.6 s | 17.3 MiB | 224 ms | 193 ms | 977× real time |
-| 16 KiB | fast | 95.1 s | 8.7 MiB | 113 ms | 123 ms | 775× real time |
+| 1 KiB | reliable | 15.8 s | 1.4 MiB | 73 ms | 61 ms | 258× real time |
+| 1 KiB | fast | 8.7 s | 0.8 MiB | 24 ms | 49 ms | 180× real time |
+| 4 KiB | reliable | 50.4 s | 4.6 MiB | 53 ms | 98 ms | 513× real time |
+| 4 KiB | fast | 26.0 s | 2.4 MiB | 84 ms | 62 ms | 422× real time |
+| 16 KiB | reliable | 188.6 s | 17.3 MiB | 340 ms | 276 ms | 682× real time |
+| 16 KiB | fast | 95.1 s | 8.7 MiB | 239 ms | 206 ms | 462× real time |
 
-Peak RSS during this run: 277 MiB (whole Node process, includes all sweeps).
+Peak RSS during this run: 258 MiB (whole Node process, includes all sweeps).
