@@ -10,11 +10,20 @@
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, join } from 'node:path';
-import { decodeRecording, encodeFile, sha256, toHex, type ProfileId } from '../src/codec/index';
+import { decodeRecording, encodeFile, isProfileId, PROFILE_LIST, sha256, toHex, unknownProfileMessage, type ProfileId } from '../src/codec/index';
 
 function flag(args: string[], name: string): string | undefined {
   const i = args.indexOf(name);
   return i >= 0 ? args[i + 1] : undefined;
+}
+
+/** No --profile flag: reliable. A flag without a value or with an unknown value is an error (checked before any file is read). */
+function profileArg(args: string[]): { profile: ProfileId } | { error: string } {
+  const i = args.indexOf('--profile');
+  if (i < 0) return { profile: 'reliable' };
+  const value = args[i + 1];
+  if (value === undefined) return { error: `Missing value for --profile. Valid profiles: ${PROFILE_LIST.map((p) => p.id).join(', ')}.` };
+  return isProfileId(value) ? { profile: value } : { error: unknownProfileMessage(value) };
 }
 
 function password(args: string[]): string | undefined {
@@ -29,8 +38,13 @@ async function main(): Promise<number> {
   const [cmd, a, b, ...rest] = process.argv.slice(2);
   const args = [a ?? '', b ?? '', ...rest];
   if (cmd === 'encode' && a && b) {
+    const choice = profileArg(args);
+    if ('error' in choice) {
+      console.error(choice.error);
+      return 1;
+    }
+    const { profile } = choice;
     const bytes = new Uint8Array(readFileSync(a));
-    const profile = (flag(args, '--profile') ?? 'reliable') as ProfileId;
     const pw = password(args);
     const res = await encodeFile({ bytes, name: basename(a) }, { profile, ...(pw ? { password: pw } : {}) });
     writeFileSync(b, res.wav);
@@ -51,9 +65,11 @@ async function main(): Promise<number> {
     console.log(`status  ${r.status}${r.error ? `  (${r.error.code}: ${r.error.detail ?? r.error.message})` : ''}`);
     if (r.wav) console.log(`wav     ${r.wav.sampleRate} Hz  ${r.wav.channels} ch  ${r.wav.bitsPerSample}-bit ${r.wav.format}  ${r.wav.durationSec.toFixed(2)} s`);
     if (r.profile) {
-      console.log(
-        `signal  profile ${r.profile}  speed x${(r.speedRatio ?? 1).toFixed(4)}  leader ${r.leaderHz?.toFixed(1) ?? '-'} Hz  SNR~${r.snrDbEstimate?.toFixed(1) ?? '-'} dB (estimate)`,
-      );
+      const speed =
+        r.speedRatio !== undefined
+          ? `speed x${r.speedRatio.toFixed(4)}  leader ${r.leaderHz?.toFixed(1) ?? '-'} Hz`
+          : 'speed not measured (no leader tone; nominal speed assumed)';
+      console.log(`signal  profile ${r.profile}  ${speed}  SNR~${r.snrDbEstimate?.toFixed(1) ?? '-'} dB (estimate)`);
       console.log(
         `frames  ${t.framesDecoded} decoded (${t.framesCorrected} corrected), ${t.framesRebuilt} rebuilt, ${t.framesLost} lost of ${(r.dataFrames ?? 0) + (r.parityFrames ?? 0)}; raw bit errors ${t.rawBitErrors}/${t.bitsChecked}`,
       );

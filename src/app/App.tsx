@@ -1,29 +1,29 @@
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { EncodeResponse } from '../worker/protocol';
 import { DEMO_KEY, DemoGuide, type DemoStep } from './components/DemoGuide';
-import { Button, Icon } from './components/ui';
-import { cx } from './lib/format';
+import { Button, Icon, Lamp } from './components/ui';
 import { AboutPage } from './pages/AboutPage';
 import { LabPage, type LabSource } from './pages/LabPage';
 import { RecoverPage } from './pages/RecoverPage';
 import { StorePage, type SourceFile } from './pages/StorePage';
 
 type Tab = 'store' | 'recover' | 'lab' | 'about';
-const TABS: Array<{ id: Tab; label: string; icon: string }> = [
-  { id: 'store', label: 'Store to Tape', icon: 'wave' },
-  { id: 'recover', label: 'Recover from Tape', icon: 'download' },
-  { id: 'lab', label: 'Signal Lab', icon: 'flask' },
-  { id: 'about', label: 'How it works', icon: 'info' },
+/** The four sections are the deck's piano keys. The small caption is the key's silkscreen. */
+const TABS: Array<{ id: Tab; label: string; icon: string; key: string; lamp: 'red' | 'green' | 'amber' | 'ghost' }> = [
+  { id: 'store', label: 'Store to Tape', icon: 'rec', key: 'REC', lamp: 'red' },
+  { id: 'recover', label: 'Recover from Tape', icon: 'play', key: 'PLAY', lamp: 'green' },
+  { id: 'lab', label: 'Signal Lab', icon: 'warp', key: 'TEST', lamp: 'amber' },
+  { id: 'about', label: 'How it works', icon: 'info', key: 'NOTES', lamp: 'ghost' },
 ];
 
 function Logo() {
   return (
-    <svg viewBox="0 0 32 32" className="size-8" aria-hidden="true">
-      <rect x="2" y="6" width="28" height="20" rx="3" className="fill-stone-900 stroke-amber-400" strokeWidth="2" />
-      <rect x="7" y="10" width="18" height="8" rx="2" className="fill-amber-400" />
-      <circle cx="11.5" cy="14" r="2.2" className="fill-stone-900" />
-      <circle cx="20.5" cy="14" r="2.2" className="fill-stone-900" />
-      <path d="M9 26l2-4h10l2 4" className="fill-none stroke-amber-400" strokeWidth="2" />
+    <svg viewBox="0 0 32 32" className="size-9" aria-hidden="true">
+      <rect x="2" y="6" width="28" height="20" rx="3" fill="#141210" stroke="#ffb04a" strokeWidth="2" />
+      <rect x="7" y="10" width="18" height="8" rx="2" fill="#ffb04a" />
+      <circle cx="11.5" cy="14" r="2.2" fill="#141210" />
+      <circle cx="20.5" cy="14" r="2.2" fill="#141210" />
+      <path d="M9 26l2-4h10l2 4" fill="none" stroke="#ffb04a" strokeWidth="2" />
     </svg>
   );
 }
@@ -80,31 +80,37 @@ export function App() {
   const highlight = demo === 'load' || demo === 'encode' || demo === 'download' ? demo : null;
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,rgba(251,191,36,0.07),transparent_55%)]">
-      <header className="border-b border-stone-800/80">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-5 py-4">
+    <div className="min-h-screen">
+      <header className="border-b border-black bg-[linear-gradient(180deg,#201d1a,#131110)] shadow-[0_1px_0_rgba(255,255,255,0.04)]">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-4">
           <div className="flex items-center gap-3">
             <Logo />
             <div>
-              <div className="text-lg font-semibold tracking-tight text-stone-50">TapeShift</div>
-              <div className="text-xs text-stone-500">Files to sound and back, the way home computers used cassettes</div>
+              <div className="flex items-baseline gap-3">
+                <span className="text-lg font-bold tracking-[0.2em] text-silk uppercase">TapeShift</span>
+                <span className="silk hidden sm:inline">Data recorder · Format v1</span>
+              </div>
+              <div className="text-xs text-silk-dim">Files to sound and back, the way home computers used cassettes</div>
             </div>
           </div>
-          <div className="hidden items-center gap-1.5 rounded-full border border-emerald-500/30 bg-emerald-500/10 px-3 py-1 text-xs text-emerald-200 sm:flex">
-            <Icon name="shield" className="size-3.5" /> Runs locally · nothing is uploaded
+          <div className="well hidden items-center gap-2 px-3 py-1.5 text-xs text-silk sm:flex">
+            <Lamp color="green" /> Runs locally · nothing is uploaded
           </div>
         </div>
       </header>
 
-      <main className="mx-auto max-w-7xl px-5 pt-8 pb-16">
-        <section className="mb-7 flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+      <main className="mx-auto max-w-7xl px-5 pt-9 pb-16">
+        <section className="mb-8 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <h1 className="text-3xl font-semibold tracking-tight text-stone-50 sm:text-4xl">
-              Store a file as sound. <span className="text-amber-300">Get every byte back.</span>
+            <h1 className="text-3xl font-semibold tracking-tight text-silk sm:text-4xl">
+              Store a file as sound. <span className="text-lamp [text-shadow:0_0_24px_rgba(255,176,74,0.35)]">Get every byte back.</span>
             </h1>
-            <p className="mt-3 text-[15px] leading-relaxed text-stone-400">
+            <p className="mt-3 text-[15px] leading-relaxed text-silk-dim">
               TapeShift encodes small files as cassette-style audio tones, protects them with Reed-Solomon codes, and recovers them from the WAV alone. A
               SHA-256 check proves each byte survived.
+            </p>
+            <p className="typed mt-3 text-sm text-[#cfc4a6]">
+              Lost frames rise again from parity. Nothing comes back unless its SHA-256 matches.
             </p>
           </div>
           {demo === 'off' && (
@@ -134,7 +140,7 @@ export function App() {
           onExit={() => setDemo('off')}
         />
 
-        <div role="tablist" aria-label="TapeShift sections" className="mb-6 flex gap-1 overflow-x-auto border-b border-stone-800" onKeyDown={onTabKey}>
+        <div role="tablist" aria-label="TapeShift sections" className="deck scroll-quiet mb-8 flex gap-2.5 overflow-x-auto px-4 pt-3 pb-4" onKeyDown={onTabKey}>
           {TABS.map((t) => (
             <button
               key={t.id}
@@ -147,13 +153,16 @@ export function App() {
               aria-controls={`panel-${t.id}`}
               tabIndex={tab === t.id ? 0 : -1}
               onClick={() => setTab(t.id)}
-              className={cx(
-                '-mb-px flex shrink-0 items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors',
-                tab === t.id ? 'border-amber-400 text-stone-50' : 'border-transparent text-stone-400 hover:text-stone-200',
-              )}
+              className="keycap mb-1.5 flex min-w-[9.75rem] shrink-0 flex-col items-start gap-1 px-4 pt-2.5 pb-3 text-left"
             >
-              <Icon name={t.icon} />
-              {t.label}
+              <span className="flex items-center gap-2">
+                <Lamp color={t.lamp} on={tab === t.id} />
+                <span className="silk">{t.key}</span>
+              </span>
+              <span className="flex items-center gap-2 text-sm font-semibold">
+                <Icon name={t.icon} />
+                {t.label}
+              </span>
             </button>
           ))}
         </div>
@@ -170,9 +179,9 @@ export function App() {
         </div>
       </main>
 
-      <footer className="border-t border-stone-800/80">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-stone-500 sm:flex-row sm:justify-between">
-          <span>TapeShift · MIT licensed · Built with Kiro for Kiroween 2026 (Resurrection)</span>
+      <footer className="border-t border-black bg-shell-lo">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-5 py-6 text-xs text-silk-dim sm:flex-row sm:justify-between">
+          <span>TapeShift · MIT licensed · Built with Kiro for Kiroween 2026</span>
           <span>No accounts, no analytics, no uploads. Format v1.</span>
         </div>
       </footer>

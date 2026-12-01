@@ -15,10 +15,13 @@ import {
 import {
   CODEWORD_BYTES,
   FRAME_BITS,
+  isProfileId,
   PREAMBLE_BITS,
   PROFILE_LIST,
+  profileById,
   SYNC_MAX_ERRORS,
   SYNC_WORD,
+  unknownProfileMessage,
   type Profile,
   type ProfileId,
 } from './profiles';
@@ -27,6 +30,8 @@ import { parseWav, type WavInfo } from './wav';
 export type DecodeStatus = 'recovered' | 'needs-password' | 'auth-failed' | 'failed';
 export type FrameStatus = 'clean' | 'corrected' | 'rebuilt' | 'lost';
 export type DecodeStage = 'parse' | 'demodulate' | 'frames' | 'container';
+/** Where decoding stopped: the last stage entered, or 'complete' when the file was verified. */
+export type DecodeStopPoint = DecodeStage | 'complete';
 
 export interface FrameReport {
   index: number;
@@ -58,12 +63,18 @@ export interface DecodeTotals {
 
 export interface DecodeReport {
   status: DecodeStatus;
+  /** The stage in which decoding stopped ('complete' exactly when status is 'recovered'). */
+  stoppedAt: DecodeStopPoint;
   error?: { code: TapeShiftErrorCode; message: string; detail?: string };
   warnings: string[];
   wav?: WavInfo;
   profile?: ProfileId;
-  /** Playback speed measured from the leader tone (1 = nominal). */
+  /**
+   * Playback speed measured from the leader tone (1 = nominal). Absent when no leader was accepted:
+   * demodulation then assumes nominal speed, which is not a measurement.
+   */
   speedRatio?: number;
+  /** Measured leader frequency; present exactly when speedRatio is. */
   leaderHz?: number;
   peakDbfs?: number;
   /** Median of per-frame SNR estimates (estimate). */
@@ -301,22 +312,51 @@ function fail(report: DecodeReport, code: TapeShiftErrorCode, detail?: string): 
   return report;
 }
 
+/** The mono samples the decoder actually decoded (after the WAV parser's channel rules). */
+export interface DecodedAudio {
+  samples: Float32Array;
+  sampleRate: number;
+}
+
+/** Public contract: WAV bytes (+ options) in, report out. Nothing but the audio is used. */
 export async function decodeRecording(wavBytes: Uint8Array, options: DecodeOptions = {}): Promise<DecodeReport> {
+  return (await decodeRecordingWithAudio(wavBytes, options)).report;
+}
+
+/**
+ * Same as decodeRecording(), and also returns the samples it parsed so a caller that draws the audio (the worker)
+ * does not parse the WAV a second time. `audio` is null when the WAV could not be parsed. The samples are not modified.
+ */
+export async function decodeRecordingWithAudio(
+  wavBytes: Uint8Array,
+  options: DecodeOptions = {},
+): Promise<{ report: DecodeReport; audio: DecodedAudio | null }> {
   const t0 = performance.now();
   const report: DecodeReport = {
     status: 'failed',
+    stoppedAt: 'parse',
     warnings: [],
     streamCount: 0,
     frames: [],
     totals: emptyTotals(),
     timings: { totalMs: 0, parseMs: 0, demodMs: 0, framesMs: 0, containerMs: 0 },
   };
+  let audio: DecodedAudio | null = null;
   const done = (r: DecodeReport) => {
     r.timings.totalMs = performance.now() - t0;
-    return r;
+    return { report: r, audio };
+  };
+  const enter = (stage: DecodeStage) => {
+    report.stoppedAt = stage;
+    options.onProgress?.(stage);
   };
 
-  options.onProgress?.('parse');
+  enter('parse');
+  // Only undefined/null mean auto-detect; '' and prototype keys such as "toString" are unknown ids.
+  const requested: unknown = options.profile;
+  if (requested !== undefined && requested !== null && !isProfileId(requested)) {
+    return done(fail(report, 'INVALID_INPUT', unknownProfileMessage(requested)));
+  }
   let parsed;
   try {
     parsed = parseWav(wavBytes);
@@ -325,18 +365,20 @@ export async function decodeRecording(wavBytes: Uint8Array, options: DecodeOptio
     throw e;
   }
   const { samples, info } = parsed;
+  audio = { samples, sampleRate: info.sampleRate };
   report.wav = info;
   report.warnings.push(...info.warnings);
   let peak = 0;
   for (let i = 0; i < samples.length; i++) peak = Math.max(peak, Math.abs(samples[i]!));
-  report.peakDbfs = peak > 0 ? 20 * Math.log10(peak) : -Infinity;
+  if (samples.length > 0) report.peakDbfs = peak > 0 ? 20 * Math.log10(peak) : -Infinity;
   report.timings.parseMs = performance.now() - t0;
-  if (peak < 0.001) return done(fail(report, 'NO_SIGNAL', 'The recording is silent.'));
 
-  options.onProgress?.('demodulate');
+  enter('demodulate');
+  if (samples.length === 0) return done(fail(report, 'NO_SIGNAL', 'The WAV contains no audio samples.'));
+  if (peak < 0.001) return done(fail(report, 'NO_SIGNAL', 'The recording is silent.'));
   const tDemod = performance.now();
-  const order = options.profile ? PROFILE_LIST.filter((p) => p.id === options.profile) : rankProfiles(samples, info.sampleRate);
-  if (order.length === 0) return done(fail(report, 'WAV_UNSUPPORTED', 'Sample rate is too low for the TapeShift tones.'));
+  const chosen = profileById(requested);
+  const order = chosen ? [chosen] : rankProfiles(samples, info.sampleRate);
   let best: ProfileAttempt | null = null;
   for (const profile of order) {
     const attempt = attemptProfile(samples, info.sampleRate, profile);
@@ -348,12 +390,14 @@ export async function decodeRecording(wavBytes: Uint8Array, options: DecodeOptio
     return done(fail(report, best && best.stream.count > 0 ? 'NO_FRAMES' : 'NO_SIGNAL'));
   }
 
-  options.onProgress?.('frames');
+  enter('frames');
   const tFrames = performance.now();
   const { stream, profile, disc } = best;
   report.profile = profile.id;
-  report.speedRatio = best.speed;
-  if (best.leaderHz !== undefined) report.leaderHz = best.leaderHz;
+  if (best.leaderHz !== undefined) {
+    report.speedRatio = best.speed;
+    report.leaderHz = best.leaderHz;
+  }
   report.symbolPeriod = stream.period;
 
   // Choose the stream id seen most often (a WAV could contain two recordings).
@@ -465,11 +509,12 @@ export async function decodeRecording(wavBytes: Uint8Array, options: DecodeOptio
     );
   }
 
-  options.onProgress?.('container');
+  enter('container');
   const tContainer = performance.now();
   try {
     report.file = await openContainer(assembly.container, options.password);
     report.status = 'recovered';
+    report.stoppedAt = 'complete';
   } catch (e) {
     if (!(e instanceof TapeShiftError)) throw e;
     if (e.code === 'PASSWORD_REQUIRED') {

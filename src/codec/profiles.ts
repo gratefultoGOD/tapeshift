@@ -25,6 +25,26 @@ export function profileByCode(code: number): Profile | undefined {
   return PROFILE_LIST.find((p) => p.code === code);
 }
 
+/** True only for the exact ids in PROFILE_LIST (no object indexing, so prototype keys such as "toString" never match). */
+export function isProfileId(value: unknown): value is ProfileId {
+  return PROFILE_LIST.some((p) => p.id === value);
+}
+
+export function profileById(value: unknown): Profile | undefined {
+  return PROFILE_LIST.find((p) => p.id === value);
+}
+
+/** Quoted and length-capped, so a hostile value cannot inject control characters into a terminal or the UI. */
+export function unknownProfileMessage(value: unknown): string {
+  let text: string;
+  try {
+    text = String(value);
+  } catch {
+    text = typeof value;
+  }
+  return `Unknown profile ${JSON.stringify(text.slice(0, 40))}. Valid profiles: ${PROFILE_LIST.map((p) => p.id).join(', ')}.`;
+}
+
 // ---- Audio output ----
 export const OUTPUT_SAMPLE_RATE = 48_000;
 export const OUTPUT_AMPLITUDE = 0.7;

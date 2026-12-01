@@ -33,7 +33,8 @@ export const PRESETS: readonly ImpairmentPreset[] = [
   {
     id: 'heavy-noise',
     label: 'Heavy hiss (3 dB SNR)',
-    description: 'Noise almost as loud as the signal. Reed-Solomon has to correct bit errors.',
+    description:
+      'Noise at half the signal power. Reliable usually reads it without a single bit error; Fast needs Reed-Solomon now and then. To watch Reed-Solomon repair every frame, lower the SNR slider to about -2 dB (Reliable) or 0 dB (Fast).',
     settings: { noiseSnrDb: 3 },
     expected: { reliable: 'recovered', fast: 'recovered' },
   },

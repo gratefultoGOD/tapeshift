@@ -20,8 +20,15 @@ Verification: `npm run verify` and `npm run test:e2e`.
   - _Requirements: 2.2_
 - [x] 9. Production CSP plugin in `vite.config.ts`
   - _Requirements: 5.1_
-- [x] 10. Playwright journeys (5) on the production build
+- [x] 10. Playwright journeys (6) on the production build, including the 390 px layout
   - _Requirements: 5.4_
 - [ ] 11. Mobile layout pass on a real phone and a screen-reader pass (NVDA or VoiceOver)
   - _Requirements: 5.2_
 - [ ]* 12. Offline PWA (service worker + manifest)
+- [x] 13. Costume Contest redesign: deck materials, piano-key sections, VU and SNR needle meters, phosphor screens,
+  stage lamps, J-card verdicts with stamps, frame glyphs, reduced-motion support
+  - Done from the owner's brief before this task was written down; checked with screenshots and the e2e suite
+  - _Requirements: 6.1-6.6, 5.2, 5.3_
+- [x] 14. UI fixes from the robustness-and-honesty-fixes spec (Bugs 1, 2, 5, 6, 8, 9) with 9 Playwright checks in
+  `e2e/fixes.spec.ts`
+  - _Requirements: 2.3, 2.5, 3.2, 5.2_

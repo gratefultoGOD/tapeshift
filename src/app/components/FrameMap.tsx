@@ -1,13 +1,43 @@
 import { useState } from 'react';
 import type { FrameReport, FrameStatus } from '../../codec/index';
 import { cx } from '../lib/format';
+import { STATUS_STYLE, type FrameGlyph } from '../lib/frameStatus';
 
-export const STATUS_STYLE: Record<FrameStatus, { label: string; cell: string; dot: string; color: string }> = {
-  clean: { label: 'Clean', cell: 'bg-emerald-500/80 border-emerald-400/60', dot: 'bg-emerald-500', color: 'rgba(16,185,129,0.85)' },
-  corrected: { label: 'Corrected by Reed-Solomon', cell: 'bg-amber-400/85 border-amber-300/60', dot: 'bg-amber-400', color: 'rgba(251,191,36,0.9)' },
-  rebuilt: { label: 'Rebuilt from parity frames', cell: 'bg-sky-500/80 border-sky-300/60', dot: 'bg-sky-500', color: 'rgba(14,165,233,0.85)' },
-  lost: { label: 'Lost', cell: 'bg-transparent border-rose-400/80 border-dashed', dot: 'border border-rose-400', color: 'rgba(244,63,94,0.85)' },
+/** Filled cells carry a dark glyph; a lost frame is an empty, dashed plot with a red tombstone. */
+const CELL: Record<FrameStatus, string> = {
+  clean: 'border-phosphor bg-phosphor/85 text-void',
+  corrected: 'border-lamp bg-lamp/90 text-void',
+  rebuilt: 'border-ghost bg-ghost/90 text-void shadow-[0_0_10px_rgba(216,236,255,0.5)]',
+  lost: 'border-dashed border-rec bg-transparent text-rec',
 };
+
+/** One shape per status (Bug 9): alive, stitched by Reed-Solomon, risen from parity, buried. */
+export function FrameGlyphIcon({ glyph, className }: { glyph: FrameGlyph; className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 16 16"
+      className={cx('size-3.5 shrink-0', className)}
+      data-glyph={glyph}
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    >
+      {glyph === 'check' && <path d="M3.5 8.5l3 3 6-7" />}
+      {glyph === 'stitch' && <path d="M2 8.5h12M4.5 5.5v6M8 5.5v6M11.5 5.5v6" />}
+      {glyph === 'ghost' && (
+        <>
+          <path d="M3.5 14V7.5a4.5 4.5 0 0 1 9 0V14l-1.5-1.2L9.5 14 8 12.8 6.5 14 5 12.8z" />
+          <circle cx="6.4" cy="7.6" r="0.9" fill="currentColor" stroke="none" />
+          <circle cx="9.6" cy="7.6" r="0.9" fill="currentColor" stroke="none" />
+        </>
+      )}
+      {glyph === 'grave' && <path d="M4.5 14V6.5a3.5 3.5 0 0 1 7 0V14M8 6v4.5M6.2 7.8h3.6M2.5 14h11" />}
+    </svg>
+  );
+}
 
 function describe(f: FrameReport): string {
   const parts = [`Frame ${f.index} (${f.kind})`, STATUS_STYLE[f.status].label];
@@ -22,7 +52,7 @@ function describe(f: FrameReport): string {
 
 export function FrameMap({ frames }: { frames: FrameReport[] }) {
   const [focus, setFocus] = useState<FrameReport | null>(null);
-  if (frames.length === 0) return <p className="text-sm text-stone-500">No frames were identified.</p>;
+  if (frames.length === 0) return <p className="text-sm text-silk-dim">No frames were identified.</p>;
   const counts = frames.reduce<Record<FrameStatus, number>>((a, f) => ({ ...a, [f.status]: a[f.status] + 1 }), {
     clean: 0,
     corrected: 0,
@@ -39,31 +69,38 @@ export function FrameMap({ frames }: { frames: FrameReport[] }) {
             role="listitem"
             aria-label={describe(f)}
             title={describe(f)}
+            data-status={f.status}
             onMouseEnter={() => setFocus(f)}
             onFocus={() => setFocus(f)}
             onClick={() => setFocus(f)}
             className={cx(
-              'relative size-5 rounded-[5px] border transition-transform hover:scale-125',
-              STATUS_STYLE[f.status].cell,
+              'grid size-6 place-items-center rounded-[5px] border transition-transform hover:scale-125',
+              CELL[f.status],
               f.kind === 'parity' && 'rounded-full',
-              focus?.index === f.index && 'ring-2 ring-stone-100 ring-offset-1 ring-offset-stone-900',
+              focus?.index === f.index && 'ring-2 ring-silk ring-offset-2 ring-offset-shell',
             )}
-          />
+          >
+            <FrameGlyphIcon glyph={STATUS_STYLE[f.status].glyph} />
+          </button>
         ))}
       </div>
-      <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs text-stone-400">
+      <div className="mt-3 flex flex-wrap gap-x-5 gap-y-2 text-xs text-silk-dim" data-legend="">
         {(Object.keys(STATUS_STYLE) as FrameStatus[]).map((s) => (
           <span key={s} className="inline-flex items-center gap-1.5">
-            <span className={cx('size-2.5 rounded-sm', STATUS_STYLE[s].dot)} />
-            {STATUS_STYLE[s].label} <span className="font-mono text-stone-500">{counts[s]}</span>
+            <span className={cx('grid size-5 place-items-center rounded-[4px] border', CELL[s])}>
+              <FrameGlyphIcon glyph={STATUS_STYLE[s].glyph} className="size-3" />
+            </span>
+            <span className="text-silk">{STATUS_STYLE[s].label}</span>
+            <span className="italic">({STATUS_STYLE[s].nickname})</span>
+            <span className="font-mono">{counts[s]}</span>
           </span>
         ))}
         <span className="inline-flex items-center gap-1.5">
-          <span className="size-2.5 rounded-sm border border-stone-500" /> data frame
-          <span className="ml-2 size-2.5 rounded-full border border-stone-500" /> parity frame
+          <span className="size-3 rounded-[3px] border border-silk-dim" /> data frame
+          <span className="ml-2 size-3 rounded-full border border-silk-dim" /> parity frame
         </span>
       </div>
-      <p className="mt-2 min-h-5 text-xs text-stone-300" aria-live="polite">
+      <p className="mt-2 min-h-5 text-xs text-silk" aria-live="polite">
         {focus ? describe(focus) : 'Hover or focus a frame for details.'}
       </p>
     </div>

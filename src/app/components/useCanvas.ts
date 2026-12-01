@@ -27,10 +27,3 @@ export function useCanvas(height: number) {
   };
   return { ref, width, getContext };
 }
-
-export function niceStep(range: number, target: number): number {
-  const raw = range / Math.max(1, target);
-  const mag = Math.pow(10, Math.floor(Math.log10(raw)));
-  for (const m of [1, 2, 5, 10]) if (raw <= m * mag) return m * mag;
-  return 10 * mag;
-}

@@ -5,6 +5,7 @@ import { TapeShiftError } from './errors';
 import { decodeRecording, encodeFile, toHex } from './index';
 import { seededBytes } from './prng';
 import { resampleTo } from './impairments';
+import { buildWav as buildMultiWav } from './__fixtures__/decode-corpus';
 
 interface WavSpec {
   format: number;
@@ -203,5 +204,129 @@ describe('decoding WAVs exported by other tools', () => {
     const r = await decodeRecording(buildWav(lofi, { format: 1, bits: 8, channels: 1, rate: 22050 }));
     expect(r.status).toBe('recovered');
     expect(toHex(r.file!.bytes)).toBe(toHex(bytes));
+  });
+});
+
+describe('channels that cancel when mixed (Bug 3)', () => {
+  const clean = async () => {
+    const bytes = seededBytes(500, 12);
+    const enc = await encodeFile({ bytes, name: 'p.bin' });
+    return { bytes, x: parseWav(enc.wav).samples };
+  };
+
+  it('decodes the strongest channel of an opposite-polarity stereo WAV and says why', async () => {
+    const { bytes, x } = await clean();
+    const wav = buildMultiWav([x, x.map((s) => -s)], 48000, 'pcm16');
+    const p = parseWav(wav);
+    expect(p.info.decodedChannel).toBe(0);
+    expect(p.info.warnings.join(' ')).toMatch(/cancel/i);
+    expect(p.info.warnings.join(' ')).toContain('channel 1 of 2');
+    for (let i = 0; i < x.length; i += 97) expect(Math.abs(p.samples[i]! - x[i]!)).toBeLessThan(1 / 16000);
+    const r = await decodeRecording(wav);
+    expect(r.status).toBe('recovered');
+    expect(toHex(r.file!.bytes)).toBe(toHex(bytes));
+  });
+
+  it('keeps the plain average for identical, silent-partner and many-channel recordings', async () => {
+    const { x } = await clean();
+    const zeros = new Float32Array(x.length);
+    for (const chans of [[x, x], [x, zeros], [zeros, x], [x, zeros, zeros, zeros, zeros, zeros, zeros, zeros]]) {
+      const p = parseWav(buildMultiWav(chans, 48000, 'pcm16'));
+      expect(p.info.decodedChannel).toBeUndefined();
+      expect(p.info.warnings).toEqual([]);
+    }
+    expect(parseWav(buildMultiWav([zeros, zeros], 48000, 'pcm16')).info.decodedChannel).toBeUndefined();
+  });
+
+  it('still reports a quiet anti-correlated recording as silent, with the warning', async () => {
+    const { x } = await clean();
+    const quiet = x.map((s) => s * 1e-3);
+    const r = await decodeRecording(buildMultiWav([quiet, quiet.map((s) => -s)], 48000, 'float32'));
+    expect(r.error).toMatchObject({ code: 'NO_SIGNAL', detail: 'The recording is silent.' });
+    expect(r.warnings.join(' ')).toMatch(/cancel/i);
+  });
+
+  it('switches only when the mix is far below the strongest channel (right = g x left)', () => {
+    const noise = Float32Array.from({ length: 4000 }, (_, i) => 0.5 * Math.sin(i * 0.37) * Math.cos(i * 0.011));
+    fc.assert(
+      fc.property(fc.double({ min: -1, max: 1, noNaN: true }), (g) => {
+        fc.pre(Math.abs(g + 0.5) > 0.05);
+        const p = parseWav(buildMultiWav([noise, noise.map((s) => s * g)], 48000, 'float32'));
+        expect(p.info.decodedChannel).toBe(g < -0.5 ? 0 : undefined);
+      }),
+      { numRuns: 150, seed: 21 },
+    );
+  });
+});
+
+describe('unfinalized header sizes (Bug 4)', () => {
+  const recording = async () => {
+    const bytes = seededBytes(400, 13);
+    return { bytes, wav: (await encodeFile({ bytes, name: 'h.bin' })).wav };
+  };
+
+  it('reads the rest of the file when the data size field is 0', async () => {
+    const { bytes, wav } = await recording();
+    const broken = wav.slice();
+    new DataView(broken.buffer).setUint32(40, 0, true);
+    const p = parseWav(broken);
+    expect(p.info.frames).toBe((wav.length - 44) / 2);
+    expect(p.info.warnings.join(' ')).toMatch(/data chunk size field is 0/);
+    const r = await decodeRecording(broken);
+    expect(r.status).toBe('recovered');
+    expect(toHex(r.file!.bytes)).toBe(toHex(bytes));
+  });
+
+  it('treats data size 0 as empty when a real chunk follows', async () => {
+    const { wav } = await recording();
+    const head = wav.slice(0, 44);
+    new DataView(head.buffer).setUint32(40, 0, true);
+    const list = new Uint8Array(12);
+    list.set([0x4c, 0x49, 0x53, 0x54, 4, 0, 0, 0, 0x61, 0x62, 0x63, 0x64]); // "LIST", 4, "abcd"
+    const wav2 = new Uint8Array(56);
+    wav2.set(head);
+    wav2.set(list, 44);
+    new DataView(wav2.buffer).setUint32(4, 48, true);
+    const r = await decodeRecording(wav2);
+    expect(r.wav?.frames).toBe(0);
+    expect(r.error).toMatchObject({ code: 'NO_SIGNAL', detail: 'The WAV contains no audio samples.' });
+  });
+
+  it.each([0, 4, 4 + 8 + 16])('scans to the end of the file when the RIFF size is %i', async (riffSize) => {
+    const { bytes, wav } = await recording();
+    const broken = wav.slice();
+    new DataView(broken.buffer).setUint32(4, riffSize, true);
+    const p = parseWav(broken);
+    expect(p.info.chunks).toEqual(['fmt ', 'data']);
+    expect(p.info.warnings.join(' ')).toContain(`RIFF size field (${riffSize} bytes) is smaller than the file`);
+    const r = await decodeRecording(broken);
+    expect(r.status).toBe('recovered');
+    expect(toHex(r.file!.bytes)).toBe(toHex(bytes));
+  });
+
+  it('keeps today’s result when the declared sizes are right', async () => {
+    const { wav } = await recording();
+    expect(parseWav(wav).info.warnings).toEqual([]);
+  });
+
+  it('Property 4 (header sizes): any RIFF/data size field gives a value or a TapeShiftError, never more samples than bytes', () => {
+    const base = writeWav16(new Float32Array(300).map((_, i) => 0.3 * Math.sin(i)), 48000);
+    fc.assert(
+      fc.property(fc.nat(), fc.oneof(fc.constant(0), fc.nat()), fc.uint8Array({ maxLength: 40 }), (riff, data, tail) => {
+        const b = new Uint8Array(base.length + tail.length);
+        b.set(base);
+        b.set(tail, base.length);
+        const v = new DataView(b.buffer);
+        v.setUint32(4, riff >>> 0, true);
+        v.setUint32(40, data >>> 0, true);
+        try {
+          const p = parseWav(b);
+          expect(p.info.frames * 2).toBeLessThanOrEqual(b.length - 44);
+        } catch (e) {
+          expect(e).toBeInstanceOf(TapeShiftError);
+        }
+      }),
+      { numRuns: 400, seed: 8 },
+    );
   });
 });

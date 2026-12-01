@@ -23,6 +23,8 @@
     "playwright.config.ts",
     "scripts/**/*.ts",
     "e2e/**/*.ts",
-    "src/codec/**/*.ts"
+    "src/codec/**/*.ts",
+    "src/app/lib/**/*.test.ts",
+    "src/worker/**/*.test.ts"
   ]
 }

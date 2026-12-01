@@ -12,10 +12,13 @@ export { waveformPeaks, spectrogram, type WaveformPeaks, type Spectrogram } from
 export { DEFAULT_KDF } from './crypto';
 export {
   decodeRecording,
+  decodeRecordingWithAudio,
   unlockContainer,
+  type DecodedAudio,
   type DecodeOptions,
   type DecodeReport,
   type DecodeStatus,
+  type DecodeStopPoint,
   type FrameReport,
   type FrameStatus,
   type DecodeStage,
@@ -25,7 +28,17 @@ export type { RecoveredFile, FileInput } from './container';
 export type { FrameSpan } from './modulator';
 export type { WavInfo } from './wav';
 export { parseWav, writeWav16 } from './wav';
-export { PROFILES, PROFILE_LIST, MAX_FILE_BYTES, OUTPUT_SAMPLE_RATE, type ProfileId, type Profile } from './profiles';
+export {
+  PROFILES,
+  PROFILE_LIST,
+  MAX_FILE_BYTES,
+  MAX_WAV_BYTES,
+  OUTPUT_SAMPLE_RATE,
+  isProfileId,
+  unknownProfileMessage,
+  type ProfileId,
+  type Profile,
+} from './profiles';
 export { TapeShiftError, ERROR_MESSAGES, type TapeShiftErrorCode } from './errors';
 export { sha256, toHex } from './bytes';
 export { sanitizeFilename } from './filename';

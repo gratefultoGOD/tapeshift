@@ -24,7 +24,11 @@ export interface Discriminator {
 export interface SymbolStream {
   bits: Uint8Array;
   soft: Float32Array;
-  /** Sample position of each symbol's sampling instant (end of its correlation window). */
+  /**
+   * Sample position of each symbol's sampling instant (end of its correlation window). When the audio ends less than
+   * half a symbol before the loop's next sampling instant, the last symbol is read at the last analysed sample
+   * (half-window rule), so a codeword that ends at the very end of the audio keeps its final bit.
+   */
   pos: Float64Array;
   /** Combined tone amplitude at the sampling instant. */
   amp: Float32Array;
@@ -309,6 +313,17 @@ export function recoverSymbols(disc: Discriminator, nominalPeriod: number, opts:
 
     yPrev = y;
     t += T;
+  }
+  // Half-window rule: the next instant lies past the last sample, but at least half of that symbol's window is audio.
+  // Read it at the last analysed sample instead of dropping it. Earlier symbols and the period are untouched.
+  if (k >= 1 && k < cap && t >= N - 1 && t < N - 1 + T / 2 && d.length > 0) {
+    const j = d.length - 1;
+    const y = amp[j]! >= threshold ? d[j]! : 0;
+    bits[k] = y > 0 ? 1 : 0;
+    soft[k] = y;
+    pos[k] = j * stride;
+    ampOut[k] = amp[j]!;
+    k++;
   }
   return { bits, soft, pos, amp: ampOut, count: k, period: T };
 }

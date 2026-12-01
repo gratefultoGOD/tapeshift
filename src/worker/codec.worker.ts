@@ -4,17 +4,17 @@
 import {
   applyImpairments,
   decodeRecording,
+  decodeRecordingWithAudio,
   encodeFile,
   ERROR_MESSAGES,
   parseWav,
-  spectrogram,
   TapeShiftError,
   toHex,
   unlockContainer,
-  waveformPeaks,
   writeWav16,
 } from '../codec/index';
-import type { SignalView, WorkerMessage, WorkerRequest } from './protocol';
+import type { WorkerMessage, WorkerRequest } from './protocol';
+import { view } from './view';
 
 // The app tsconfig uses the DOM lib; describe just the worker scope we need.
 interface WorkerScope {
@@ -22,16 +22,6 @@ interface WorkerScope {
   onmessage: ((ev: MessageEvent<WorkerRequest>) => void) | null;
 }
 const ctx = self as unknown as WorkerScope;
-
-function view(samples: Float32Array, sampleRate: number): SignalView {
-  return {
-    sampleRate,
-    totalSamples: samples.length,
-    durationSec: samples.length / sampleRate,
-    peaks: waveformPeaks(samples, 1600),
-    spectrogram: spectrogram(samples, sampleRate, 800, Math.min(6000, sampleRate / 2)),
-  };
-}
 
 function post(msg: WorkerMessage, transfer: Transferable[] = []) {
   ctx.postMessage(msg, transfer);
@@ -62,18 +52,12 @@ ctx.onmessage = async (ev: MessageEvent<WorkerRequest>) => {
         return;
       }
       case 'decode': {
-        const report = await decodeRecording(req.wav, {
+        // One parse per request: the view is drawn from exactly the samples the decoder decoded.
+        const { report, audio } = await decodeRecordingWithAudio(req.wav, {
           ...(req.password ? { password: req.password } : {}),
           onProgress: (stage) => progress(stage),
         });
-        let v: SignalView | null = null;
-        try {
-          const parsed = parseWav(req.wav);
-          v = view(parsed.samples, parsed.info.sampleRate);
-        } catch {
-          v = null;
-        }
-        post({ id: req.id, kind: 'result', result: { report, view: v } });
+        post({ id: req.id, kind: 'result', result: { report, view: audio ? view(audio.samples, audio.sampleRate) : null } });
         return;
       }
       case 'unlock': {

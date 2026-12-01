@@ -43,7 +43,7 @@ by the test suite.
 
 1. WHEN the Decoder receives a WAV produced by the Encoder, THE Decoder SHALL return bytes whose SHA-256 equals the SHA-256 of the original file, together with the sanitized original filename and MIME type.
 2. THE Decoder SHALL derive the result only from the PCM samples of the `data` chunk and the `fmt ` chunk parameters.
-3. THE Decoder SHALL accept PCM 8/16/24/32-bit integer and 32-bit float WAV, including WAVE_FORMAT_EXTENSIBLE, mono or multi-channel, at sample rates from 8,000 Hz to 192,000 Hz where the tones are below 0.45 x the sample rate.
+3. THE Decoder SHALL accept PCM 8/16/24/32-bit integer and 32/64-bit float WAV, including WAVE_FORMAT_EXTENSIBLE, mono or multi-channel, at sample rates from 8,000 Hz to 192,000 Hz where the tones are below 0.45 x the sample rate.
 4. WHEN the recording has extra silence, unknown chunks, a constant gain change between -20 dB and +6 dB (without clipping), or a different sample rate after resampling, THE Decoder SHALL still recover the verified file.
 5. THE Decoder SHALL detect the profile automatically.
 6. IF the recovered bytes do not match the stored SHA-256, THEN THE Decoder SHALL report status `failed` with code `INTEGRITY_MISMATCH` and SHALL NOT return the file as recovered.

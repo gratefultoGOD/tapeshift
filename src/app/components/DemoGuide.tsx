@@ -1,5 +1,5 @@
-import { Button, Icon } from './ui';
 import { cx } from '../lib/format';
+import { Button, Icon, Lamp } from './ui';
 
 export type DemoStep = 'off' | 'load' | 'encode' | 'download' | 'reload' | 'recover' | 'done';
 
@@ -26,9 +26,9 @@ export function DemoGuide({ step, onReload, onExit }: { step: DemoStep; onReload
     done: 'The file came back from sound alone, and its SHA-256 matches.',
   };
   return (
-    <div className="card mb-5 border-amber-400/30 bg-amber-400/[0.04] p-4" role="region" aria-label="Guided demo">
+    <div className="deck mb-6 p-4 sm:p-5" role="region" aria-label="Guided demo">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div className="text-sm font-semibold text-amber-100">60-second demo</div>
+        <span className="dymo">60-second demo</span>
         <div className="flex gap-2">
           {step === 'reload' && (
             <Button size="sm" variant="primary" onClick={onReload}>
@@ -40,23 +40,21 @@ export function DemoGuide({ step, onReload, onExit }: { step: DemoStep; onReload
           </Button>
         </div>
       </div>
-      <ol className="mt-3 flex flex-wrap gap-1.5">
-        {STEPS.map((s, i) => (
-          <li
-            key={s.id}
-            className={cx(
-              'flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs',
-              i < current && 'border-emerald-500/40 text-emerald-300',
-              i === current && 'border-amber-400 bg-amber-400/15 text-amber-100',
-              i > current && 'border-stone-800 text-stone-500',
-            )}
-          >
-            {i < current || step === 'done' ? <Icon name="check" className="size-3" /> : <span className="font-mono">{i + 1}</span>}
-            {s.label}
-          </li>
-        ))}
+      <ol className="mt-4 flex flex-wrap gap-2">
+        {STEPS.map((s, i) => {
+          const done = i < current || step === 'done';
+          const now = i === current && step !== 'done';
+          return (
+            <li key={s.id} className={cx('well flex items-center gap-2 px-2.5 py-1.5 text-xs', now ? 'text-lamp' : done ? 'text-silk' : 'text-silk-dim')}>
+              <Lamp color={done ? 'green' : 'amber'} on={done || now} blink={now} />
+              <span className="font-mono">{i + 1}</span>
+              {s.label}
+              {done && <Icon name="check" className="size-3 text-phosphor" />}
+            </li>
+          );
+        })}
       </ol>
-      <p className="mt-2 text-sm text-stone-300" aria-live="polite">
+      <p className="mt-3 text-sm text-silk" aria-live="polite">
         {hint[step]}
       </p>
     </div>

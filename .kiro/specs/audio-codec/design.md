@@ -39,9 +39,13 @@ WAV parse -> mono float -> high-pass -> tone discriminator -> leader/speed estim
 | `frames.ts` | Frame message build/parse, inner RS, outer parity, reassembly | reed-solomon, crc32, bytes |
 | `modulator.ts` | Bits -> Float32 samples | profiles |
 | `demodulator.ts` | Samples -> soft symbols with sample positions | profiles |
-| `wav.ts` | `writeWav`, `parseWav` | bytes, errors |
+| `wav.ts` | `writeWav16`, `parseWav` | errors, profiles |
 | `encoder.ts`, `decoder.ts` | Orchestration + statistics/report | all above |
 | `impairments.ts` | Seeded damage simulator | prng |
+| `crypto.ts` | Argon2id key derivation (hash-wasm), AES-256-GCM (Web Crypto), KDF bounds | errors |
+| `analysis.ts` | Waveform peaks, FFT, spectrogram for the views | - |
+| `presets.ts` | Signal Lab presets with their tested outcomes | impairments, profiles |
+| `prng.ts` | `mulberry32`, Gaussian samples, seeded bytes (tests and simulator only) | - |
 
 The codec has no React or DOM dependency besides `globalThis.crypto` (Web Crypto, also in Node).
 The web app calls it through a module Web Worker so the UI stays responsive.
@@ -132,22 +136,33 @@ shorter than the GCM tag before deriving a key.
 
 ## DSP design
 
-1. **Front end.** Mix channels to mono, convert to float in [-1, 1], 2nd-order high-pass at 0.3 x space frequency
-   (removes DC and mains hum).
+1. **Front end.** Accepts PCM 8/16/24/32-bit and IEEE float 32/64-bit, WAVE_FORMAT_EXTENSIBLE, 1-8 channels. Mix
+   channels to mono, convert to float in [-1, 1], 2nd-order high-pass at 0.15 x space frequency (removes DC and mains
+   hum).
+   - *Cancelling channels:* if the mix energy is below 1/(4N^2) of the strongest channel's energy (only anti-correlated
+     channels can do that; one active channel of N gives exactly 1/N^2), the strongest channel is decoded on its own
+     and a warning says so (`WavInfo.decodedChannel`). Typical cause: one channel wired with inverted polarity.
+   - *Unfinalized headers:* if the RIFF size hides the `fmt ` or `data` chunk, chunks are scanned to the end of the
+     file; a `data` size of 0 followed by bytes that are not a plausible chunk header means "the rest of the file".
+     Both add a warning, and every cap applies to the derived length.
 2. **Tone discriminator.** Sliding complex correlators over one symbol window W = round(fs / baud) at both tones give
    amplitude estimates a0, a1. Discriminator d = (a1^2 - a0^2) / (a1^2 + a0^2), in [-1, 1], independent of gain.
-   Where the signal amplitude is under the presence threshold (10% of the 90th percentile, at least -54 dBFS), d = 0.
+   Where the signal amplitude is under the presence threshold (5% of the 99th-percentile amplitude, at least -60 dBFS), d = 0.
    d is stored at a stride of max(1, floor(W/20)) samples to bound memory.
 3. **Speed estimate.** The leader is a steady mark tone. The phase advance of the mark correlator between blocks of
    4 mark cycles gives the leader frequency (unambiguous to +-12.5%); ratio = f_measured / f_mark, accepted within +-12%.
-   Tones and symbol period are scaled by it. If no leader is found the ratio is 1.
+   Tones and symbol period are scaled by it. If no leader is accepted, demodulation assumes nominal speed and the
+   report carries no `speedRatio` / `leaderHz`, because nothing was measured.
    (Revised after `npm run bench` showed recovery stopping at +-8%; the first version used 10-cycle blocks, +-5%.)
 4. **Timing recovery.** Gardner timing-error detector on d with a proportional-integral loop:
    e = d(t - T/2) * (d(t) - d(t - T)); t += T - Kp * e * W / 8; T -= Ki * e * W / 8, with T clamped to +-8%.
-   Positive e means sampling late. One soft symbol per step: value d(t) and position t.
+   Positive e means sampling late. One soft symbol per step: value d(t) and position t. Loop updates freeze while the
+   tone amplitude is below half the median active level, so noise inside a dropout cannot pull T. When the audio ends
+   less than half a symbol before the next sampling instant, that final symbol is read at the last analysed sample
+   (half-window rule), so a codeword ending at the very end of the audio keeps its last bit.
 5. **Bits and reliability.** Hard bit = d > 0. Byte reliability = min |d| over its 8 bits; used to pick erasures.
-6. **Frame search.** Hamming search for the 48-bit pattern over hard bits. Also retry at the position predicted by the
-   previous good frame (+1536 bits, +-2 bits) when a sync word is damaged.
+6. **Frame search.** Hamming search for the 48-bit pattern over hard bits. When a sync word is damaged, retry at the
+   positions predicted by the nearest decoded frames before and after the gap (1536 bits per frame), at +-6 bits.
 7. **Frame decode.** Try RS errors-only; then erase bytes with reliability < 0.1; then erase the k least reliable bytes
    for k = 4, 8, ..., 32 (GMD-style). Accept only when RS succeeds and CRC-32 matches.
 
@@ -155,32 +170,42 @@ shorter than the GCM tag before deriving a key.
 
 ```ts
 encodeFile(input: { bytes: Uint8Array; name: string; mime?: string }, options?: { profile?: ProfileId; password?: string }):
-  Promise<EncodeResult>  // { wav: Uint8Array; samples: Float32Array; stats: EncodeStats; layout: FrameLayout[] }
+  Promise<EncodeResult>  // { wav, samples, sampleRate, frames: FrameSpan[], name, mime, sha256, stats: EncodeStats }
 
-decodeRecording(wav: Uint8Array, options?: { password?: string; onProgress?(stage, fraction) }):
-  Promise<DecodeReport>  // status, wav info, profile, speed, frames[], file?, sha256s, errors
+decodeRecording(wav: Uint8Array, options?: { password?: string; profile?: ProfileId; onProgress?(stage: DecodeStage) }):
+  Promise<DecodeReport>  // status, stoppedAt, wav info, profile, speed (only when measured), frames[], totals, file?, error
+
+decodeRecordingWithAudio(wav, options): Promise<{ report: DecodeReport; audio: { samples, sampleRate } | null }>
+  // same decode; also returns the samples it parsed, so the worker draws the view without a second parse
 ```
+
+`profile` must be exactly `reliable` or `fast`; anything else (including `''` and prototype keys) is `INVALID_INPUT`
+before any work. `undefined`/`null` mean Reliable for encoding and auto-detection for decoding.
+`stoppedAt` is the last stage entered (`parse`, `demodulate`, `frames`, `container`) or `complete` exactly when the
+status is `recovered`; the web app's stage tracker is derived from it.
 
 `DecodeReport.status`: `recovered` | `needs-password` | `auth-failed` | `failed`.
 `file` is present only when `status === 'recovered'`.
 
 ## Error handling
 
-| Code | When | User message (UI) |
+| Code | When | User message (UI, from `errors.ts`) |
 | --- | --- | --- |
 | `FILE_TOO_LARGE` | input > 16 KiB | "This file is larger than the 16 KiB limit." |
+| `INVALID_INPUT` | unknown profile id, bytes that are not a `Uint8Array`, empty password | "The input could not be processed." (detail names the problem) |
 | `WAV_INVALID` | not RIFF/WAVE, truncated header, missing chunks | "This is not a readable WAV file." |
 | `WAV_UNSUPPORTED` | codec/bit depth/rate/channels unsupported | "This WAV format is not supported." |
-| `INPUT_TOO_LARGE` | > 200 MiB or > 600 s | "The recording is too long to decode." |
-| `NO_SIGNAL` | no samples above the presence threshold | "No TapeShift signal was found." |
-| `NO_FRAMES` | signal present, no valid frame | "Tones were found but no valid TapeShift frames." |
-| `INSUFFICIENT_FRAMES` | missing > P frames | "Too much damage to rebuild the file." |
+| `INPUT_TOO_LARGE` | > 200 MiB, > 600 s or > 600 s x 48 kHz sample frames | "The recording is too large or too long to decode." |
+| `NO_SIGNAL` | no sample frames ("The WAV contains no audio samples."), peak below -60 dBFS ("The recording is silent."), or no tone above the presence threshold | "No TapeShift signal was found in this recording." |
+| `NO_FRAMES` | signal present, no valid frame | "Tones were found, but no valid TapeShift frames could be decoded." |
+| `INSUFFICIENT_FRAMES` | missing > P frames | "Too much of the recording is damaged to rebuild the file." |
 | `CONTAINER_INVALID` | container header/CRC/fields invalid | "The recovered data is not a valid TapeShift container." |
-| `UNSUPPORTED_VERSION` | unknown container/frame version | "Made by a newer TapeShift version." |
+| `UNSUPPORTED_VERSION` | unknown container/frame version (with a valid CRC) | "This recording was made by a newer TapeShift format version." |
 | `PASSWORD_REQUIRED` | encrypted, no password | "This recording is password protected." |
 | `AUTH_FAILED` | GCM tag mismatch | "Wrong password, or the protected data was altered." |
-| `INTEGRITY_MISMATCH` | SHA-256 mismatch | "Recovered bytes failed the integrity check." |
-
+| `INTEGRITY_MISMATCH` | SHA-256 mismatch | "The recovered bytes failed the SHA-256 integrity check." |
+| `RS_UNCORRECTABLE` | internal to Reed-Solomon decoding; a frame that fails is treated as missing | "Too many errors to correct." |
+| `CRYPTO_UNAVAILABLE` | no Web Crypto (insecure context) or Argon2id memory refused | "Secure cryptography is not available in this browser." |
 ## Testing strategy
 
 - Unit tests per module, colocated. Property tests (fast-check) for round trips and parser robustness.

@@ -1,17 +1,18 @@
 import { useEffect } from 'react';
 import type { Spectrogram } from '../../codec/index';
-import { niceStep, useCanvas } from './useCanvas';
+import { timeTicks } from '../lib/axis';
+import { useCanvas } from './useCanvas';
 
 const LEFT = 44;
 const BOTTOM = 18;
 
-// Dark -> violet -> amber -> near-white colour ramp.
+// Black -> deep green -> phosphor green -> white-hot: how a P1 phosphor screen glows.
 const STOPS: Array<[number, [number, number, number]]> = [
-  [0, [12, 10, 9]],
-  [0.35, [59, 29, 92]],
-  [0.6, [190, 60, 70]],
-  [0.82, [245, 158, 11]],
-  [1, [254, 249, 195]],
+  [0, [2, 9, 5]],
+  [0.35, [7, 46, 25]],
+  [0.6, [30, 120, 68]],
+  [0.82, [134, 247, 173]],
+  [1, [238, 255, 242]],
 ];
 
 const LUT = ramp();
@@ -30,7 +31,7 @@ function ramp(): Uint8ClampedArray {
   return lut;
 }
 
-/** STFT magnitude image with frequency (Hz) and time (s) axes and the profile tones marked. */
+/** STFT magnitude image ("the spectral view") with frequency (Hz) and time (s) axes and the profile tones marked. */
 export function SpectrogramView({
   spec,
   durationSec,
@@ -73,9 +74,9 @@ export function SpectrogramView({
     ctx.drawImage(off, LEFT, 4, plotW, plotH);
 
     const y = (hz: number) => 4 + plotH - (hz / spec.maxHz) * plotH;
-    ctx.font = '10px ui-sans-serif, system-ui, sans-serif';
-    ctx.fillStyle = '#78716c';
-    ctx.strokeStyle = 'rgba(120, 113, 108, 0.5)';
+    ctx.font = '10px ui-monospace, monospace';
+    ctx.fillStyle = '#4f9e70';
+    ctx.strokeStyle = 'rgba(134, 247, 173, 0.35)';
     for (let hz = 0; hz <= spec.maxHz; hz += 1000) {
       const py = Math.round(y(hz)) + 0.5;
       ctx.beginPath();
@@ -89,29 +90,29 @@ export function SpectrogramView({
       if (t.hz > spec.maxHz) continue;
       const py = Math.round(y(t.hz)) + 0.5;
       ctx.setLineDash([3, 4]);
-      ctx.strokeStyle = 'rgba(250, 250, 249, 0.35)';
+      ctx.strokeStyle = 'rgba(255, 176, 74, 0.6)';
       ctx.beginPath();
       ctx.moveTo(LEFT, py);
       ctx.lineTo(width, py);
       ctx.stroke();
       ctx.setLineDash([]);
-      ctx.fillStyle = 'rgba(250, 250, 249, 0.75)';
+      ctx.fillStyle = '#ffc77a';
       const tw = ctx.measureText(t.label).width;
       ctx.fillText(t.label, width - tw - 4, py - 3);
     }
-    ctx.fillStyle = '#78716c';
-    const step = niceStep(durationSec, Math.max(2, Math.floor(plotW / 90)));
-    for (let s = 0; s <= durationSec + 1e-9; s += step) {
-      const px = LEFT + (s / durationSec) * plotW;
-      const label = `${step < 1 ? s.toFixed(1) : Math.round(s)} s`;
-      const tw = ctx.measureText(label).width;
-      ctx.fillText(label, Math.min(width - tw, Math.max(LEFT, px - tw / 2)), height - 4);
+    ctx.fillStyle = '#4f9e70';
+    for (const tk of timeTicks(durationSec, Math.max(2, Math.floor(plotW / 90)))) {
+      const px = LEFT + tk.frac * plotW;
+      const tw = ctx.measureText(tk.label).width;
+      ctx.fillText(tk.label, Math.min(width - tw, Math.max(LEFT, px - tw / 2)), height - 4);
     }
   }, [width, spec, durationSec, tones, height, lut]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className="relative w-full">
-      <canvas ref={ref} role="img" aria-label={ariaLabel} />
+    <div className="crt px-2.5 pt-2.5 pb-1">
+      <div className="relative w-full">
+        <canvas ref={ref} role="img" aria-label={ariaLabel} />
+      </div>
     </div>
   );
 }

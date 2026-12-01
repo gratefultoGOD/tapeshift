@@ -27,8 +27,13 @@ export function shortHash(hex: string, n = 8): string {
   return hex.length <= 2 * n ? hex : `${hex.slice(0, n)}…${hex.slice(-n)}`;
 }
 
+export const NO_WEB_CRYPTO_MESSAGE =
+  'Secure cryptography (Web Crypto) is not available here, so SHA-256 cannot be computed. Open TapeShift over https or on localhost.';
+
 export async function sha256Hex(bytes: Uint8Array): Promise<string> {
-  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>));
+  const subtle = globalThis.crypto?.subtle;
+  if (!subtle) throw new Error(NO_WEB_CRYPTO_MESSAGE);
+  const d = new Uint8Array(await subtle.digest('SHA-256', bytes as Uint8Array<ArrayBuffer>));
   return Array.from(d, (b) => b.toString(16).padStart(2, '0')).join('');
 }
 

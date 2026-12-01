@@ -1,8 +1,38 @@
 @import "tailwindcss";
 
+/*
+ * Costume: a possessed 1970s data cassette recorder, found in a dark room at midnight.
+ * Materials, not decoration: black deck plastic with silkscreened labels, piano-key transport buttons,
+ * a backlit VU meter, a green phosphor scope, the cassette's paper J-card, Dymo label tape and rubber stamps.
+ */
 @theme {
   --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: ui-monospace, "SFMono-Regular", "Cascadia Mono", "Segoe UI Mono", Menlo, Consolas, monospace;
+  --font-type: "Courier Prime", "Courier New", Courier, "Nimbus Mono PS", "Liberation Mono", ui-monospace, monospace;
+  --font-hand: "Segoe Print", "Bradley Hand", "Chalkboard SE", "Marker Felt", "Comic Neue", cursive;
+
+  --color-void: #0b0a09;
+  --color-shell: #1c1a17;
+  --color-shell-hi: #2b2823;
+  --color-shell-lo: #110f0e;
+  --color-silk: #e8e0cb;
+  --color-silk-dim: #9a9282;
+  --color-paper: #ece1c3;
+  --color-paper-deep: #ddcfaa;
+  --color-ink: #261d14;
+  --color-ink-soft: #5e4f3c;
+  --color-rule: #b5432e;
+  --color-oxide: #5b3418;
+  --color-crt: #04110a;
+  --color-phosphor: #86f7ad;
+  --color-phosphor-dim: #3f8f60;
+  --color-lamp: #ffb04a;
+  --color-rec: #e2412d;
+  --color-ghost: #d8ecff;
+  --color-stamp-green: #2f6a3c;
+
+  --animate-flicker: flicker 2.8s steps(1, end) infinite;
+  --animate-materialize: materialize 900ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
 }
 
 @layer base {
@@ -11,26 +41,243 @@
     -webkit-font-smoothing: antialiased;
   }
   body {
-    @apply bg-stone-950 text-stone-200;
-    font-feature-settings: "tnum" 1, "ss01" 1;
+    @apply bg-void text-silk;
+    font-feature-settings: "tnum" 1;
+    /* Film grain (tiled, scrolls with the page) over a dark room lit by one warm lamp. */
+    background-image:
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .065 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
+      radial-gradient(1100px 520px at 18% -8%, rgba(255, 176, 74, 0.09), transparent 62%),
+      radial-gradient(900px 700px at 100% 110%, rgba(134, 247, 173, 0.035), transparent 60%);
+    background-repeat: repeat, no-repeat, no-repeat;
   }
   :focus-visible {
-    outline: 2px solid var(--color-amber-400);
-    outline-offset: 2px;
+    outline: 2px solid var(--color-lamp);
+    outline-offset: 3px;
+  }
+  ::selection {
+    background: rgba(255, 176, 74, 0.35);
   }
 }
 
-@utility card {
-  @apply rounded-2xl border border-stone-800 bg-stone-900/60 shadow-[0_1px_0_0_rgba(255,255,255,0.03)_inset];
+/* ---------- Materials ---------- */
+
+/* Moulded black plastic of the deck, with four rivets. */
+@utility deck {
+  position: relative;
+  border-radius: 16px;
+  border: 1px solid #000;
+  background-color: var(--color-shell);
+  background-image:
+    radial-gradient(circle at 13px 13px, #a79f90 0 1.8px, #2a2622 2.4px 3.4px, transparent 4px),
+    radial-gradient(circle at calc(100% - 13px) 13px, #a79f90 0 1.8px, #2a2622 2.4px 3.4px, transparent 4px),
+    radial-gradient(circle at 13px calc(100% - 13px), #a79f90 0 1.8px, #2a2622 2.4px 3.4px, transparent 4px),
+    radial-gradient(circle at calc(100% - 13px) calc(100% - 13px), #a79f90 0 1.8px, #2a2622 2.4px 3.4px, transparent 4px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0) 38%),
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.014) 0 2px, rgba(0, 0, 0, 0.02) 2px 4px);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.08),
+    inset 0 -3px 0 rgba(0, 0, 0, 0.45),
+    0 2px 0 #000,
+    0 22px 44px -22px rgba(0, 0, 0, 0.95);
 }
 
-@utility label-caps {
-  @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-stone-500;
+/* A recessed well in the deck (meters, readouts). */
+@utility well {
+  border-radius: 10px;
+  background: linear-gradient(180deg, #0e0d0c, #161412);
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.8),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.6),
+    0 1px 0 rgba(255, 255, 255, 0.05);
 }
+
+/* The cassette's paper J-card. */
+@utility paper {
+  position: relative;
+  color: var(--color-ink);
+  border-radius: 3px;
+  background-color: var(--color-paper);
+  background-image:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.6' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .25 0 0 0 0 .12 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23p)'/%3E%3C/svg%3E"),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.28), rgba(255, 255, 255, 0) 35%, rgba(120, 90, 40, 0.08));
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.5),
+    0 1px 0 rgba(255, 255, 255, 0.35) inset,
+    0 16px 30px -16px rgba(0, 0, 0, 0.9);
+}
+
+/* Green phosphor oscilloscope screen in a black bezel, with scanlines. */
+@utility crt {
+  position: relative;
+  border-radius: 10px;
+  background: radial-gradient(ellipse at 50% 45%, #0a2416 0%, #04110a 70%, #020806 100%);
+  box-shadow:
+    inset 0 0 0 1px rgba(134, 247, 173, 0.08),
+    inset 0 0 34px rgba(0, 0, 0, 0.85),
+    0 0 0 5px #0c0b0a,
+    0 0 0 6px #000,
+    0 12px 26px -12px rgba(0, 0, 0, 0.9);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    background: repeating-linear-gradient(180deg, rgba(0, 0, 0, 0.28) 0 1px, transparent 1px 3px);
+  }
+}
+
+/* Silkscreened panel lettering. */
+@utility silk {
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--color-silk-dim);
+}
+
+/* Embossed Dymo label tape. */
+@utility dymo {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5em;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: #f3efe6;
+  padding: 4px 11px 3px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #262626, #0d0d0d);
+  text-shadow:
+    0 -1px 0 rgba(0, 0, 0, 0.9),
+    0 1px 0 rgba(255, 255, 255, 0.22);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.1),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.6),
+    0 1px 3px rgba(0, 0, 0, 0.7);
+  transform: rotate(-0.7deg);
+}
+
+/* Rubber stamp ink on paper. */
+@utility stamp {
+  display: inline-block;
+  font-family: var(--font-type);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  line-height: 1.05;
+  border: 3px double currentColor;
+  border-radius: 6px;
+  padding: 6px 12px 5px;
+  transform: rotate(-4deg);
+  mix-blend-mode: multiply;
+  opacity: 0.86;
+  text-shadow: 0 0 1px currentColor;
+}
+
+/* Typewriter text on the J-card. */
+@utility typed {
+  font-family: var(--font-type);
+  letter-spacing: 0.01em;
+}
+
+/* Ruled lines of a J-card track list. */
+@utility ruled {
+  background-image: repeating-linear-gradient(180deg, transparent 0 27px, rgba(110, 80, 50, 0.22) 27px 28px);
+}
+
+/* Piano-key transport button. */
+@utility keycap {
+  position: relative;
+  border: 1px solid #000;
+  border-radius: 7px 7px 11px 11px;
+  color: var(--key-fg, var(--color-silk));
+  background: var(--key-bg, linear-gradient(180deg, #3b3732 0%, #27241f 55%, #1b1916 100%));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    inset 0 -2px 0 rgba(0, 0, 0, 0.35),
+    0 6px 0 #0a0908,
+    0 7px 0 #000,
+    0 14px 18px -8px rgba(0, 0, 0, 0.85);
+  transition:
+    transform 70ms ease-out,
+    box-shadow 70ms ease-out,
+    background 120ms;
+  &:hover:not(:disabled) {
+    background: var(--key-bg-hover, linear-gradient(180deg, #45403a 0%, #2c2924 55%, #1d1b18 100%));
+  }
+  &:active:not(:disabled),
+  &[aria-selected="true"],
+  &[aria-checked="true"],
+  &[aria-pressed="true"] {
+    transform: translateY(5px);
+    box-shadow:
+      inset 0 2px 5px rgba(0, 0, 0, 0.7),
+      inset 0 1px 0 rgba(255, 255, 255, 0.05),
+      0 1px 0 #0a0908,
+      0 2px 0 #000;
+  }
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.55;
+  }
+}
+
+/* The REC key and other "hot" keys: red / amber caps. They only set variables, so class order never matters. */
+@utility keycap-rec {
+  --key-fg: #fff4ee;
+  --key-bg: linear-gradient(180deg, #f0563f 0%, #c7321f 55%, #9c2415 100%);
+  --key-bg-hover: linear-gradient(180deg, #ff6a52 0%, #d63a26 55%, #a92817 100%);
+}
+@utility keycap-lamp {
+  --key-fg: #2a1a07;
+  --key-bg: linear-gradient(180deg, #ffc56b 0%, #f2a23b 55%, #cf7f1f 100%);
+  --key-bg-hover: linear-gradient(180deg, #ffd082 0%, #f7ad4a 55%, #d88a28 100%);
+}
+
+/* ---------- Motion (all of it switches off for reduced motion) ---------- */
 
 @keyframes reel-spin {
   to {
     transform: rotate(360deg);
+  }
+}
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  7% {
+    opacity: 0.55;
+  }
+  9% {
+    opacity: 1;
+  }
+  41% {
+    opacity: 0.8;
+  }
+  43% {
+    opacity: 1;
+  }
+  72% {
+    opacity: 0.4;
+  }
+  73% {
+    opacity: 1;
+  }
+}
+@keyframes materialize {
+  from {
+    opacity: 0;
+    filter: blur(7px);
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+    transform: none;
   }
 }
 
@@ -42,6 +289,56 @@
   animation: reel-spin 1.6s linear infinite;
 }
 
+/* Thin, quiet scrollbars inside the deck. */
+.scroll-quiet {
+  scrollbar-width: thin;
+  scrollbar-color: #3a3630 transparent;
+}
+
+/* Range inputs styled as fader caps on a slot. */
+.fader {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 22px;
+  background: transparent;
+}
+.fader::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 3px;
+  background: #050505;
+  box-shadow: inset 0 1px 2px #000, 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+.fader::-moz-range-track {
+  height: 6px;
+  border-radius: 3px;
+  background: #050505;
+}
+.fader::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  margin-top: -8px;
+  width: 14px;
+  height: 22px;
+  border-radius: 3px;
+  border: 1px solid #000;
+  background: linear-gradient(180deg, #d9d2c1, #8d877b 45%, #2a2723 46%, #2a2723 54%, #8d877b 55%, #bdb6a5);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.7);
+  cursor: grab;
+}
+.fader::-moz-range-thumb {
+  width: 14px;
+  height: 22px;
+  border-radius: 3px;
+  border: 1px solid #000;
+  background: linear-gradient(180deg, #d9d2c1, #8d877b 45%, #2a2723 46%, #2a2723 54%, #8d877b 55%, #bdb6a5);
+}
+.fader:disabled {
+  opacity: 0.4;
+}
+.fader:focus-visible {
+  outline-offset: 1px;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .reel.spinning {
     animation: none;
@@ -49,5 +346,7 @@
   * {
     scroll-behavior: auto !important;
     transition-duration: 0s !important;
+    animation-duration: 0s !important;
+    animation-iteration-count: 1 !important;
   }
 }

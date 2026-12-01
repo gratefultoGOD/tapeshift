@@ -25,17 +25,17 @@ export function FilePreview({ bytes, mime, name }: { bytes: Uint8Array; mime: st
 
   if (isImage) {
     return (
-      <div className="grid place-items-center rounded-xl border border-stone-800 bg-[conic-gradient(at_50%_50%,#1c1917_25%,#292524_0_50%,#1c1917_0_75%,#292524_0)] bg-[length:16px_16px] p-4">
+      <div className="grid place-items-center rounded-[3px] border border-ink/20 bg-[conic-gradient(at_50%_50%,#d8cba5_25%,#e9dfc2_0_50%,#d8cba5_0_75%,#e9dfc2_0)] bg-[length:16px_16px] p-4">
         <img ref={img} alt={`Preview of ${name}`} className="max-h-48 w-48 [image-rendering:pixelated]" />
       </div>
     );
   }
   if (text !== null) {
     return (
-      <pre className="max-h-56 overflow-auto rounded-xl border border-stone-800 bg-stone-950/60 p-3 font-mono text-xs leading-relaxed whitespace-pre-wrap text-stone-300">
+      <pre className="typed max-h-56 overflow-auto rounded-[3px] border border-ink/15 bg-white/30 p-3 text-xs leading-relaxed whitespace-pre-wrap text-ink">
         {text}
       </pre>
     );
   }
-  return <p className="text-sm text-stone-500">No preview for this file type. Download it to open it.</p>;
+  return <p className="typed text-sm text-ink-soft">No preview for this file type. Download it to open it.</p>;
 }

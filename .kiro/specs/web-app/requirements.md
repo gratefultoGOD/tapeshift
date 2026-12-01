@@ -66,3 +66,18 @@ Everything runs locally in the browser; the codec runs in a Web Worker.
 2. THE App SHALL be operable by keyboard (tabs with arrow keys, labelled controls, visible focus) and SHALL not rely on colour alone for frame status.
 3. THE App SHALL respect `prefers-reduced-motion`.
 4. THE App SHALL pass `npm run typecheck`, `npm run lint`, and the Playwright journeys in `e2e/`.
+
+### Requirement 6: Haunting interface (Costume Contest)
+
+**User Story:** As a judge, I want a haunting interface whose spooky parts help me understand what the decoder did.
+
+Added after the redesign, to record it: the redesign was built straight from the owner's brief, then written down here.
+
+#### Acceptance Criteria
+
+1. THE App SHALL present itself as a 1970s data cassette recorder (deck panels, piano-key section keys, phosphor screens, a paper J-card) using only original SVG and CSS artwork and local fonts.
+2. WHILE a recording plays, THE App SHALL move a VU needle with the real output level measured by a Web Audio analyser, and SHALL draw the scope from the same audio.
+3. THE App SHALL derive the decode stage lamps only from the decoder's progress and the report's stop point, and SHALL stamp "VERIFIED" only on a recovered, SHA-256-verified file.
+4. THE App SHALL show each frame status with its own glyph (clean, corrected, rebuilt, lost) in addition to colour.
+5. THE App SHALL show the SNR estimate on a needle meter labelled as an estimate, with the measured recovery limit of the profile marked.
+6. WHEN `prefers-reduced-motion` is set, THE App SHALL stop reels, lamp flicker and entrance animations.

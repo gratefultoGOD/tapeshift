@@ -1,8 +1,10 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 import { cx } from '../lib/format';
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger';
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'rec';
+export type Tone = 'deck' | 'paper' | 'crt';
 
+/** Transport-style keys: dark caps by default, an amber lamp cap for the main action, a red REC cap. */
 export function Button({
   variant = 'secondary',
   size = 'md',
@@ -10,18 +12,19 @@ export function Button({
   children,
   ...rest
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; size?: 'sm' | 'md' | 'lg' }) {
+  const ghost = variant === 'ghost';
   return (
     <button
       type="button"
       className={cx(
-        'inline-flex items-center justify-center gap-2 rounded-xl font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50',
-        size === 'sm' && 'h-8 px-3 text-sm',
+        'inline-flex items-center justify-center gap-2 font-semibold whitespace-nowrap select-none disabled:cursor-not-allowed disabled:opacity-50',
+        !ghost && 'keycap mb-1.5',
+        variant === 'primary' && 'keycap-lamp',
+        (variant === 'rec' || variant === 'danger') && 'keycap-rec',
+        ghost && 'rounded-lg text-silk-dim transition-colors hover:bg-white/5 hover:text-silk',
+        size === 'sm' && 'h-8 px-3 text-[13px]',
         size === 'md' && 'h-10 px-4 text-sm',
-        size === 'lg' && 'h-12 px-6 text-base',
-        variant === 'primary' && 'bg-amber-400 text-stone-950 hover:bg-amber-300',
-        variant === 'secondary' && 'border border-stone-700 bg-stone-800/70 text-stone-100 hover:bg-stone-700/70',
-        variant === 'ghost' && 'text-stone-300 hover:bg-stone-800 hover:text-stone-100',
-        variant === 'danger' && 'bg-rose-500 text-white hover:bg-rose-400',
+        size === 'lg' && 'h-14 px-6 text-base tracking-wide',
         className,
       )}
       {...rest}
@@ -31,12 +34,25 @@ export function Button({
   );
 }
 
-export function Card({ title, actions, children, className }: { title?: ReactNode; actions?: ReactNode; children: ReactNode; className?: string }) {
+/** A panel of the costume: black deck plastic, a paper J-card, or a phosphor screen. */
+export function Card({
+  title,
+  actions,
+  children,
+  className,
+  tone = 'deck',
+}: {
+  title?: ReactNode;
+  actions?: ReactNode;
+  children: ReactNode;
+  className?: string;
+  tone?: Tone;
+}) {
   return (
-    <section className={cx('card p-5', className)}>
+    <section className={cx(tone === 'paper' ? 'paper p-5 sm:p-6' : tone === 'crt' ? 'crt p-4' : 'deck p-5 sm:p-6', className)}>
       {(title || actions) && (
         <header className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          {title && <h2 className="text-[15px] font-semibold text-stone-100">{title}</h2>}
+          {title && <h2 className="min-w-0">{tone === 'deck' ? <span className="dymo">{title}</span> : <PaperTitle tone={tone}>{title}</PaperTitle>}</h2>}
           {actions}
         </header>
       )}
@@ -45,12 +61,30 @@ export function Card({ title, actions, children, className }: { title?: ReactNod
   );
 }
 
-export function Stat({ label, value, hint, mono }: { label: string; value: ReactNode; hint?: ReactNode; mono?: boolean }) {
+function PaperTitle({ tone, children }: { tone: Tone; children: ReactNode }) {
+  return tone === 'paper' ? (
+    <span className="typed block border-b-[3px] border-double border-rule pb-1 text-[15px] font-bold tracking-[0.12em] text-ink uppercase">{children}</span>
+  ) : (
+    <span className="font-mono text-[11px] font-semibold tracking-[0.2em] text-phosphor-dim uppercase">{children}</span>
+  );
+}
+
+/** A readout: silkscreened caption over a value, in a recessed well (deck) or typed on the J-card (paper). */
+export function Stat({ label, value, hint, mono, tone = 'deck' }: { label: string; value: ReactNode; hint?: ReactNode; mono?: boolean; tone?: Tone }) {
+  if (tone === 'paper') {
+    return (
+      <div className="min-w-0">
+        <div className="typed text-[11px] font-bold tracking-[0.14em] text-ink-soft uppercase">{label}</div>
+        <div className={cx('typed mt-0.5 truncate text-[15px] font-bold text-ink', mono && 'text-[13px]')}>{value}</div>
+        {hint && <div className="typed mt-0.5 text-xs text-ink-soft">{hint}</div>}
+      </div>
+    );
+  }
   return (
-    <div className="min-w-0 rounded-xl border border-stone-800/80 bg-stone-950/40 px-3 py-2.5">
-      <div className="label-caps">{label}</div>
-      <div className={cx('mt-1 truncate text-[15px] font-medium text-stone-100', mono && 'font-mono text-[13px]')}>{value}</div>
-      {hint && <div className="mt-0.5 text-xs text-stone-500">{hint}</div>}
+    <div className="well min-w-0 px-3 py-2.5">
+      <div className="silk">{label}</div>
+      <div className={cx('mt-1 truncate font-mono text-[15px] font-medium text-silk', mono && 'text-[13px]')}>{value}</div>
+      {hint && <div className="mt-0.5 text-xs text-silk-dim">{hint}</div>}
     </div>
   );
 }
@@ -59,13 +93,13 @@ export function Badge({ tone = 'neutral', children }: { tone?: 'neutral' | 'good
   return (
     <span
       className={cx(
-        'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium whitespace-nowrap',
-        tone === 'neutral' && 'bg-stone-800 text-stone-300',
-        tone === 'good' && 'bg-emerald-500/15 text-emerald-300',
-        tone === 'warn' && 'bg-amber-500/15 text-amber-300',
-        tone === 'bad' && 'bg-rose-500/15 text-rose-300',
-        tone === 'info' && 'bg-sky-500/15 text-sky-300',
-        tone === 'accent' && 'bg-amber-400 text-stone-950',
+        'inline-flex items-center gap-1 rounded-[4px] border px-1.5 py-0.5 font-mono text-[11px] font-semibold tracking-wider whitespace-nowrap uppercase',
+        tone === 'neutral' && 'border-white/10 bg-shell-hi text-silk-dim',
+        tone === 'good' && 'border-phosphor/30 bg-phosphor/10 text-phosphor',
+        tone === 'warn' && 'border-lamp/35 bg-lamp/10 text-lamp',
+        tone === 'bad' && 'border-rec/40 bg-rec/10 text-[#ff8d7a]',
+        tone === 'info' && 'border-ghost/30 bg-ghost/10 text-ghost',
+        tone === 'accent' && 'border-black bg-lamp text-[#2a1a07]',
       )}
     >
       {children}
@@ -73,6 +107,23 @@ export function Badge({ tone = 'neutral', children }: { tone?: 'neutral' | 'good
   );
 }
 
+/** Indicator lamp. `on` lights it in its colour; `blink` makes an incandescent flicker (off for reduced motion). */
+export function Lamp({ color = 'amber', on = true, blink, className }: { color?: 'amber' | 'red' | 'green' | 'ghost'; on?: boolean; blink?: boolean; className?: string }) {
+  const lit = { amber: '#ffb04a', red: '#ff4b33', green: '#86f7ad', ghost: '#d8ecff' }[color];
+  return (
+    <span
+      aria-hidden="true"
+      className={cx('inline-block size-2.5 shrink-0 rounded-full border border-black/70', blink && on && 'animate-flicker', className)}
+      style={
+        on
+          ? { background: `radial-gradient(circle at 35% 30%, #fff 0 12%, ${lit} 45%, ${lit}aa 100%)`, boxShadow: `0 0 8px 1px ${lit}88` }
+          : { background: 'radial-gradient(circle at 35% 30%, #4a453e, #191715)' }
+      }
+    />
+  );
+}
+
+/** Selector plates: one latched key per option, with a lamp that lights on the chosen one. */
 export function Segmented<T extends string>({
   value,
   onChange,
@@ -85,26 +136,16 @@ export function Segmented<T extends string>({
   label: string;
 }) {
   return (
-    <div role="radiogroup" aria-label={label} className="grid gap-2 sm:grid-cols-2">
+    <div role="radiogroup" aria-label={label} className="grid gap-3 sm:grid-cols-2">
       {options.map((o) => {
         const active = o.value === value;
         return (
-          <button
-            key={o.value}
-            type="button"
-            role="radio"
-            aria-checked={active}
-            onClick={() => onChange(o.value)}
-            className={cx(
-              'rounded-xl border px-3.5 py-3 text-left transition-colors',
-              active ? 'border-amber-400/70 bg-amber-400/10' : 'border-stone-800 bg-stone-950/40 hover:border-stone-700',
-            )}
-          >
+          <button key={o.value} type="button" role="radio" aria-checked={active} onClick={() => onChange(o.value)} className="keycap mb-1.5 px-3.5 py-3 text-left">
             <div className="flex items-center gap-2">
-              <span className={cx('size-3 rounded-full border-2', active ? 'border-amber-400 bg-amber-400' : 'border-stone-600')} />
-              <span className="text-sm font-semibold text-stone-100">{o.title}</span>
+              <Lamp color="amber" on={active} />
+              <span className="text-sm font-semibold tracking-wide text-silk">{o.title}</span>
             </div>
-            {o.detail && <div className="mt-1.5 pl-5 text-xs leading-relaxed text-stone-400">{o.detail}</div>}
+            {o.detail && <div className="mt-1.5 pl-[18px] text-xs leading-relaxed text-silk-dim">{o.detail}</div>}
           </button>
         );
       })}
@@ -112,6 +153,7 @@ export function Segmented<T extends string>({
   );
 }
 
+/** Slide switch with a lamp, like the deck's lock switch. */
 export function Toggle({ checked, onChange, label, id }: { checked: boolean; onChange: (v: boolean) => void; label: ReactNode; id: string }) {
   return (
     <label htmlFor={id} className="flex cursor-pointer items-center gap-3 select-none">
@@ -121,20 +163,31 @@ export function Toggle({ checked, onChange, label, id }: { checked: boolean; onC
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={cx('relative h-6 w-10 shrink-0 rounded-full transition-colors', checked ? 'bg-amber-400' : 'bg-stone-700')}
+        className="well relative h-7 w-12 shrink-0 rounded-md"
       >
-        <span className={cx('absolute top-0.5 size-5 rounded-full bg-white shadow transition-transform', checked ? 'translate-x-[18px]' : 'translate-x-0.5')} />
+        <span
+          className={cx(
+            'absolute top-1 h-5 w-5 rounded-[3px] border border-black transition-transform',
+            'bg-[linear-gradient(180deg,#e0d8c6,#8a8478_48%,#2c2925_49%,#2c2925_52%,#8a8478_53%,#c5bead)] shadow-[0_2px_3px_rgba(0,0,0,0.7)]',
+            checked ? 'translate-x-[22px]' : 'translate-x-1',
+          )}
+        />
       </button>
-      <span className="text-sm text-stone-200">{label}</span>
+      <Lamp color="red" on={checked} />
+      <span className="text-sm text-silk">{label}</span>
     </label>
   );
 }
 
+/** A tiny cassette reel turning: the "working" indicator. */
 export function Spinner({ className }: { className?: string }) {
   return (
-    <svg className={cx('size-4 animate-spin', className)} viewBox="0 0 24 24" fill="none" aria-hidden="true">
-      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="3" />
-      <path d="M21 12a9 9 0 0 0-9-9" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+    <svg className={cx('size-4 shrink-0 animate-spin [animation-duration:1.4s]', className)} viewBox="0 0 24 24" aria-hidden="true">
+      <circle cx="12" cy="12" r="10" fill="none" stroke="currentColor" strokeWidth="2" opacity="0.9" />
+      {[0, 120, 240].map((a) => (
+        <circle key={a} cx="12" cy="5.6" r="2.3" fill="currentColor" transform={`rotate(${a} 12 12)`} />
+      ))}
+      <circle cx="12" cy="12" r="2" fill="currentColor" />
     </svg>
   );
 }
@@ -152,6 +205,9 @@ const paths: Record<string, ReactNode> = {
   upload: <path d="M12 16V5m0 0L7.5 9.5M12 5l4.5 4.5M4 19.5h16" />,
   play: <path d="M8 5.5v13l10.5-6.5L8 5.5z" fill="currentColor" />,
   pause: <path d="M8 5v14M16 5v14" strokeWidth="3" />,
+  rec: <circle cx="12" cy="12" r="6" fill="currentColor" stroke="none" />,
+  eject: <path d="M5 15h14L12 6 5 15zM5 19h14" fill="currentColor" />,
+  warp: <path d="M2.5 12c2-5 3.5-5 5 0s3 5 4.5 0 3-6 4.5-1 3.5 4 5 1" />,
   lock: (
     <>
       <rect x="5" y="10.5" width="14" height="10" rx="2" />
@@ -175,6 +231,16 @@ const paths: Record<string, ReactNode> = {
   ),
   flask: <path d="M9 3h6M10 3v6L4.5 18.5A1.7 1.7 0 0 0 6 21h12a1.7 1.7 0 0 0 1.5-2.5L14 9V3" />,
   arrow: <path d="M5 12h14m-5-5l5 5-5 5" />,
+  dot: <circle cx="12" cy="12" r="4" fill="currentColor" stroke="none" />,
+  minus: <path d="M6 12h12" />,
+  cassette: (
+    <>
+      <rect x="2.5" y="5" width="19" height="14" rx="2" />
+      <circle cx="8.5" cy="11" r="2" />
+      <circle cx="15.5" cy="11" r="2" />
+      <path d="M7 19l1.5-3h7L17 19" />
+    </>
+  ),
 };
 
 export function Icon({ name, className }: { name: keyof typeof paths | string; className?: string }) {
@@ -198,11 +264,11 @@ export function InlineNote({ children, tone = 'neutral' }: { children: ReactNode
   return (
     <div
       className={cx(
-        'flex gap-2.5 rounded-xl border px-3.5 py-3 text-sm leading-relaxed',
-        tone === 'neutral' && 'border-stone-800 bg-stone-950/40 text-stone-400',
-        tone === 'warn' && 'border-amber-500/30 bg-amber-500/5 text-amber-200/90',
-        tone === 'bad' && 'border-rose-500/30 bg-rose-500/5 text-rose-200/90',
-        tone === 'good' && 'border-emerald-500/30 bg-emerald-500/5 text-emerald-200/90',
+        'flex gap-2.5 rounded-lg border px-3.5 py-3 text-sm leading-relaxed',
+        tone === 'neutral' && 'border-white/8 bg-black/25 text-silk-dim',
+        tone === 'warn' && 'border-lamp/30 bg-lamp/[0.07] text-[#ffd59a]',
+        tone === 'bad' && 'border-rec/40 bg-rec/[0.09] text-[#ffb3a6]',
+        tone === 'good' && 'border-phosphor/30 bg-phosphor/[0.06] text-phosphor',
       )}
     >
       <Icon name={tone === 'bad' || tone === 'warn' ? 'alert' : tone === 'good' ? 'check' : 'info'} className="mt-0.5" />

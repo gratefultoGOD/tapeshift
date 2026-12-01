@@ -11,7 +11,8 @@ import {
   OUTPUT_SAMPLE_RATE,
   parityFramesFor,
   PROFILE_LIST,
-  PROFILES,
+  profileById,
+  unknownProfileMessage,
   type ProfileId,
 } from './profiles';
 import { writeWav16 } from './wav';
@@ -97,7 +98,10 @@ export function estimateEncoding(input: FileInput, encrypted: boolean): Encoding
 
 export async function encodeFile(input: FileInput, options: EncodeOptions = {}): Promise<EncodeResult> {
   const t0 = performance.now();
-  const profile = PROFILES[options.profile ?? 'reliable'];
+  // Validate before anything expensive (Argon2id, modulation). Only undefined/null mean the default profile.
+  const requested: unknown = options.profile ?? 'reliable';
+  const profile = profileById(requested);
+  if (!profile) throw new TapeShiftError('INVALID_INPUT', unknownProfileMessage(requested));
   const container = await buildContainer(input, {
     ...(options.password !== undefined ? { password: options.password } : {}),
     ...(options.kdf ? { kdf: options.kdf } : {}),

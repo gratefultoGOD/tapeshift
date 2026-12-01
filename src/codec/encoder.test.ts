@@ -24,6 +24,22 @@ describe('estimateEncoding', () => {
     }
   });
 
+  it.each(['turbo', 'toString', '__proto__', 'constructor', 'hasOwnProperty', '', 'FAST'])(
+    'rejects the unknown profile %j with INVALID_INPUT before any key derivation',
+    async (id) => {
+      // A KDF cost outside the allowed bounds would fail with CONTAINER_INVALID if key derivation ran first.
+      const badKdf = { id: KDF_ARGON2ID, memoryKiB: 1, iterations: 1, parallelism: 1 };
+      await expect(
+        encodeFile({ bytes: seededBytes(10, 1), name: 'x.bin' }, { profile: id as never, password: 'pw', kdf: badKdf }),
+      ).rejects.toMatchObject({ code: 'INVALID_INPUT', message: expect.stringContaining(JSON.stringify(id)) });
+    },
+  );
+
+  it('treats a null profile like no profile (Reliable)', async () => {
+    const r = await encodeFile({ bytes: seededBytes(10, 1), name: 'x.bin' }, { profile: null as never });
+    expect(r.stats.profile).toBe('reliable');
+  });
+
   it('reports encode statistics consistently', async () => {
     const r = await encodeFile({ bytes: seededBytes(2048, 3), name: 's.bin' }, { profile: 'fast' });
     expect(r.stats.baud).toBe(2400);

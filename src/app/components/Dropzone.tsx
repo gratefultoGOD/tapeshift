@@ -1,7 +1,8 @@
 import { useId, useRef, useState, type ReactNode } from 'react';
 import { cx } from '../lib/format';
-import { Icon } from './ui';
+import { Button, Icon } from './ui';
 
+/** The open cassette compartment: drop a file in, or press the key to pick one. */
 export function Dropzone({
   onFile,
   accept,
@@ -34,18 +35,18 @@ export function Dropzone({
         if (f && !disabled) onFile(f);
       }}
       className={cx(
-        'relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-8 text-center transition-colors',
-        over ? 'border-amber-400 bg-amber-400/5' : 'border-stone-700 bg-stone-950/30 hover:border-stone-600',
+        'well relative flex flex-col items-center justify-center border-2 border-dashed px-5 py-7 text-center transition-colors',
+        over ? 'border-lamp bg-lamp/5' : 'border-white/10 hover:border-white/20',
         disabled && 'opacity-60',
       )}
     >
-      <div className="mb-3 grid size-11 place-items-center rounded-full bg-stone-800 text-amber-300">
-        <Icon name="upload" className="size-5" />
+      <div className="mb-3 grid size-11 place-items-center rounded-full border border-black bg-shell-hi text-lamp shadow-[0_2px_0_#000]">
+        <Icon name="eject" className="size-5" />
       </div>
-      <label htmlFor={id} className="cursor-pointer text-sm font-semibold text-stone-100">
+      <label htmlFor={id} className="cursor-pointer text-sm font-semibold text-silk">
         {title}
       </label>
-      {hint && <p className="mt-1 text-xs text-stone-500">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-silk-dim">{hint}</p>}
       <input
         id={id}
         ref={input}
@@ -59,15 +60,10 @@ export function Dropzone({
           e.target.value = '';
         }}
       />
-      <button
-        type="button"
-        disabled={disabled}
-        onClick={() => input.current?.click()}
-        className="mt-4 rounded-lg border border-stone-700 bg-stone-800 px-3 py-1.5 text-sm text-stone-100 hover:bg-stone-700"
-      >
+      <Button size="sm" className="mt-4" disabled={disabled} onClick={() => input.current?.click()}>
         Choose file
-      </button>
-      {children && <div className="mt-4 w-full">{children}</div>}
+      </Button>
+      {children && <div className="mt-3 w-full">{children}</div>}
     </div>
   );
 }

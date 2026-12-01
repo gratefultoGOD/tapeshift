@@ -17,35 +17,43 @@ export function BitsView({ preview, markHz, spaceHz }: { preview: SymbolPreview;
 
   return (
     <div>
-      <div className="overflow-x-auto rounded-xl border border-stone-800 bg-stone-950/60">
-        <svg width={width} height={h} role="img" aria-label="Decoded symbols over the real waveform around the first sync word">
-          {symbols.map((s, i) => {
-            const x0 = (s.pos - period) * pxPerSample;
-            const isSync = i >= syncStart && i < syncStart + 32;
-            return (
-              <g key={i}>
-                <rect x={x0} y={0} width={period * pxPerSample} height={h} className={cx(isSync ? 'fill-amber-400/10' : i % 2 ? 'fill-stone-800/30' : 'fill-transparent')} />
-                <line x1={x0} x2={x0} y1={22} y2={h} className="stroke-stone-700" strokeWidth={0.6} />
-                <text
-                  x={x0 + (period * pxPerSample) / 2}
-                  y={15}
-                  textAnchor="middle"
-                  className={cx('font-mono', isSync ? 'fill-amber-300' : 'fill-stone-400')}
-                  fontSize="11"
-                  fontWeight={isSync ? 700 : 500}
-                >
-                  {s.bit}
-                </text>
-              </g>
-            );
-          })}
-          <path d={d} className="fill-none stroke-amber-200" strokeWidth={1.2} />
-        </svg>
+      <div className="crt">
+        <div className="scroll-quiet overflow-x-auto">
+          <svg width={width} height={h} role="img" aria-label="Decoded symbols over the real waveform around the first sync word">
+            {symbols.map((s, i) => {
+              const x0 = (s.pos - period) * pxPerSample;
+              const isSync = i >= syncStart && i < syncStart + 32;
+              return (
+                <g key={i}>
+                  <rect
+                    x={x0}
+                    y={0}
+                    width={period * pxPerSample}
+                    height={h}
+                    className={isSync ? 'fill-lamp/10' : i % 2 ? 'fill-white/[0.03]' : 'fill-transparent'}
+                  />
+                  <line x1={x0} x2={x0} y1={22} y2={h} className="stroke-phosphor/20" strokeWidth={0.6} />
+                  <text
+                    x={x0 + (period * pxPerSample) / 2}
+                    y={15}
+                    textAnchor="middle"
+                    className={cx('font-mono', isSync ? 'fill-lamp' : 'fill-phosphor')}
+                    fontSize="11"
+                    fontWeight={isSync ? 700 : 500}
+                  >
+                    {s.bit}
+                  </text>
+                </g>
+              );
+            })}
+            <path d={d} className="fill-none stroke-phosphor" strokeWidth={1.2} />
+          </svg>
+        </div>
       </div>
-      <p className="mt-2 text-xs leading-relaxed text-stone-400">
-        Real samples from this recording. Each column is one symbol of {period.toFixed(2)} samples: a{' '}
-        <span className="font-mono text-stone-200">1</span> is {markHz} Hz and a <span className="font-mono text-stone-200">0</span> is {spaceHz} Hz.
-        The highlighted 32 bits are the sync word <span className="font-mono text-amber-300">0x1ACFFC1D</span> that marks the start of a frame.
+      <p className="mt-3 text-xs leading-relaxed text-silk-dim">
+        Real samples from this recording. Each column is one symbol of {period.toFixed(2)} samples: a <span className="font-mono text-silk">1</span>{' '}
+        is {markHz} Hz and a <span className="font-mono text-silk">0</span> is {spaceHz} Hz. The highlighted 32 bits are the sync word{' '}
+        <span className="font-mono text-lamp">0x1ACFFC1D</span> that marks the start of a frame.
       </p>
     </div>
   );
