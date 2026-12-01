@@ -1,14 +1,16 @@
 # Demo video script (target 2:45, hard limit < 3:00)
 
-Record the real app in a desktop browser at 1440 × 900 or 1920 × 1080, at the deployed URL (or `npm run preview` if
-the deployment is not live yet). Capture system audio so the tones are heard: the tones are the soundtrack. Do not
+Record the real app in a desktop browser at 1920 × 1080 (or 1440 × 900), at https://gratefultogod.github.io/tapeshift/. Capture system audio so the tones are heard: the tones are the soundtrack. Do not
 add music, third-party logos or trademarks.
 
 Before recording:
 
 - Clear the Downloads folder, close other tabs and set the browser zoom to 100%.
+- Use full screen (F11), so no bookmarks, extension icons or other logos show, and turn on Do not disturb.
 - Turn off "reduce motion" in the operating system for this recording, so the reels and lamps move.
-- Keep a second browser (or a private window) ready for the "different browser" shot.
+- Keep a private (incognito) window or a second browser ready for the "fresh window" shot.
+- Check that no file dialog or folder path shows your full name; if one does, cut it in editing.
+- If talking while clicking is hard, record the screen with system sound first and add the voice-over in editing.
 
 The category is **Resurrection**. The voice-over tells the story: 1970s cassette data storage, brought back with
 modern error correction. The picture shows the haunted deck: the first ten seconds hold on it, and every later shot
@@ -20,7 +22,7 @@ ties a spooky element to what it measures.
 | 0:12–0:28 | REC | Click **field-notes.txt**. Point at the checksum and the exact durations on the profile keys. Press the red **Store to tape** key | "Pick a small file. TapeShift shows its checksum and exactly how long the recording will be. Recording happens in the browser; nothing is uploaded." |
 | 0:28–0:48 | The recording | Press **Play** for about 5 s. Point at the turning reels, the VU needle, the green scope, then the frame lanes and the two tones in the spectrogram | "That is the file. The needle is the real output level, the scope is the real signal. A leader tone, then frames: data in green, parity in pale white. Two tones, 1200 and 2400 hertz, the same as the 1970s formats." |
 | 0:48–0:58 | Download | Click **Download WAV**. Show the encoding report typed on the J-card | "It's an ordinary WAV, nothing hidden: a format chunk and audio samples." |
-| 0:58–1:18 | PLAY, in another browser | Open the app in the second browser, press **Recover from Tape**, drop the WAV. Watch the four transport lamps light green one after another | "A different browser, with no shared memory or storage. The decoder only gets the audio. Each lamp lights when its stage really finishes." |
+| 0:58–1:18 | PLAY, in a fresh window | Open the app in a private (incognito) window or a second browser, press **Recover from Tape**, load the WAV with **Choose file**. Decoding takes a fraction of a second; point at the four green transport lamps | "A fresh browser window, with no shared memory or storage. The decoder only gets the audio. A lamp turns green only when its stage really finished." |
 | 1:18–1:38 | Verified | The **VERIFIED** stamp, the text preview, the SHA-256 **Match** stamp, the frame map of ticks and the SNR needle. Scroll to **See the bits** | "Every frame decoded, and the stamp only lands after the SHA-256 matches. The needle is the decoder's estimate of the noise. Here are the real samples around a sync word, with each bit it chose." |
 | 1:38–2:08 | TEST: the dead rise | **Signal Lab** → **Generate from sample note** → **Two tape dropouts** → **Damage and decode**. Point at the red dropout bands and the ghost in the frame map. Then press **Clean copy** (it clears the dropouts), tick white noise, set **−2 dB** with the arrow keys, run again: the frame map fills with stitches | "Real tape is not clean. A dropout kills a whole frame, and the parity frames raise it again: that's the ghost. Now heavy hiss: every frame is damaged, and Reed-Solomon stitches each one back together. Every run is seeded and reproducible." |
 | 2:08–2:22 | Beyond the limit | Preset **Beyond the limit: 10 dropouts**, run it. Show the **UNVERIFIED** stamp and "No file is offered" | "Past its limits, TapeShift says so. It never hands you a file it cannot verify." |
@@ -43,5 +45,5 @@ On the sample note (Reliable profile, seed 7), measured on 2026-12-01:
 
 ## Backup plan
 
-If the deployment is not live, record against `npm run build && npm run preview` at `http://localhost:4173`, and
-put the deployment URL in the description once it exists.
+If the live site is unreachable while recording, use `npm run build && npm run preview` at `http://localhost:4173`.
+It behaves the same.
