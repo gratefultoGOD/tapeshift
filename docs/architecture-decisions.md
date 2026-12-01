@@ -76,7 +76,8 @@ Each entry lists the decision, the alternatives considered, and the evidence. Fo
 
 ## AD-10 Interface: a costume in which every spooky part is an instrument
 
-- **Chosen:** the app is dressed as a 1970s data cassette recorder found at midnight (Costume Contest). Deck plastic,
+- **Chosen:** the app is dressed as a 1970s data cassette recorder found at midnight (for Costume Contest, next to
+  the Resurrection story of the codec). Deck plastic,
   piano-key section keys, a backlit VU meter, green phosphor screens, the cassette's paper J-card, embossed labels and
   rubber stamps, all drawn in SVG and CSS for this project. Each spooky element shows a measurement or a check: the VU
   needle is the real output level, stage lamps come from the report's stop point, ghosts mark frames rebuilt from

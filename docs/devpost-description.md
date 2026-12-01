@@ -1,6 +1,6 @@
 # TapeShift — Devpost submission draft
 
-**Category:** Costume Contest · **Bonus:** Best Student Project (Costume Contest)
+**Categories:** Resurrection and Costume Contest · **Bonus:** Best Student Project, in each entered category
 **Tagline:** A haunted 1970s data recorder that turns files into sound and raises them back, byte for byte.
 
 **Links (filled in at publishing):**
@@ -33,6 +33,15 @@ recorder you find in a dark room at midnight, still humming, with every needle a
 - **Password protection:** Argon2id and AES-256-GCM. The filename is encrypted too.
 - **See the bits:** the real samples around a sync word, with the bit decided for each symbol.
 - **60-second guided demo:** includes a real page reload, so you can see the audio is the only carrier.
+
+## Why it fits Resurrection and Costume Contest
+
+- **Resurrection:** the dead technology is cassette data storage, the 1975 Kansas City Standard and 1200-baud CUTS.
+  TapeShift brings it back for modern files and adds what the originals lacked. That means Reed-Solomon error
+  correction, CRC and SHA-256 integrity checks, AES-GCM encryption, speed correction, and a decoder that shows exactly
+  what it heard.
+- **Costume Contest:** the interface is the data recorder itself, and each spooky element shows something real: a
+  level, a stage, a repaired or lost frame, a verified hash. The next section lists them.
 
 ## The costume: every spooky part is an instrument
 

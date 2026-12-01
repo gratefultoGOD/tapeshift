@@ -9,7 +9,7 @@ that every byte survived.
 
 Everything runs in the browser. Nothing is uploaded, and there are no accounts or analytics.
 
-> Built for **Kiroween 2026**, category **Costume Contest**, with Kiro. The `.kiro/` folder holds the specs, steering,
+> Built for **Kiroween 2026**, categories **Resurrection** and **Costume Contest**, with Kiro. The `.kiro/` folder holds the specs, steering,
 > hooks and agent definitions used to build it; see [docs/kiro-development-story.md](docs/kiro-development-story.md).
 
 **Live demo:** _URL to be added after the owner authorizes deployment._
