@@ -9,7 +9,7 @@ that every byte survived.
 
 Everything runs in the browser. Nothing is uploaded, and there are no accounts or analytics.
 
-> Built for **Kiroween 2026**, category **Resurrection**, with Kiro. The `.kiro/` folder holds the specs, steering,
+> Built for **Kiroween 2026**, category **Costume Contest**, with Kiro. The `.kiro/` folder holds the specs, steering,
 > hooks and agent definitions used to build it; see [docs/kiro-development-story.md](docs/kiro-development-story.md).
 
 **Live demo:** _URL to be added after the owner authorizes deployment._
@@ -28,6 +28,10 @@ Everything runs in the browser. Nothing is uploaded, and there are no accounts o
   then compare clean and damaged decodes frame by frame, including cases that are meant to fail.
 - **See the bits:** the real samples around a sync word, with the bit the decoder chose for every symbol.
 - **60-second demo:** a guided path that includes a real page reload to prove the audio is the only carrier.
+- **The look:** the app is dressed as a 1970s data cassette recorder found at midnight, and every spooky part is an
+  instrument. The VU needle is the real output level, the green phosphor screens draw the real samples, transport
+  lamps show where the decoder stopped, frames rebuilt from parity rise as ghosts and lost frames become graves, and
+  "Verified" is stamped on the J-card only after the SHA-256 matches. All fonts are local; nothing is fetched.
 
 ## Quick start
 
@@ -43,8 +47,8 @@ Other commands:
 | Command | What it does |
 | --- | --- |
 | `npm run verify` | Typecheck, lint, all unit/property/signal tests, production build |
-| `npm run test:fast` | Fast suite (~2.5 s), used by the Kiro hooks |
-| `npm run test:e2e` | Production build + Playwright journeys in the installed Chrome |
+| `npm run test:fast` | Fast suite (~3 s), used by the Kiro hooks |
+| `npm run test:e2e` | Production build + Playwright checks in the installed Chrome |
 | `npm run build` / `npm run preview` | Static build in `dist/` / serve it locally |
 | `npm run bench` | Robustness sweep and timings → `docs/robustness-report.md` |
 | `npm run tapeshift -- encode <file> <out.wav> [--profile fast]` | Encode from the command line |
@@ -77,13 +81,14 @@ Details: [format and DSP design](.kiro/specs/audio-codec/design.md) ·
 
 From [docs/robustness-report.md](docs/robustness-report.md) and [docs/verification.md](docs/verification.md):
 
-- 238 fast + 28 slow Vitest tests and 6 Playwright journeys pass.
+- 324 fast + 34 slow Vitest tests and 15 Playwright checks pass (6 journeys + 9 checks for the fixed bugs).
 - Reed-Solomon outcomes match the Python `reedsolo` 1.7.0 reference on 120 vectors; Argon2id matches `argon2-cffi`.
 - In white noise, the Reliable profile recovered every trial down to −3 dB SNR and the Fast profile down to 0 dB SNR.
   The measured bit error rate follows non-coherent FSK theory.
 - Steady speed errors of ±10% are measured from the leader and corrected. Up to 3 (Reliable) or 2 (Fast) 400 ms
   dropouts were recovered in every trial.
-- Decoding a 16 KiB recording runs several hundred times faster than real time in Node.
+- A 16 KiB recording decoded 548× (Reliable) and 467× (Fast) faster than real time in Node (one run).
+- A golden baseline of 67 decodes, captured before the latest bug fixes, still matches after them.
 
 ## Limitations
 
@@ -110,7 +115,7 @@ src/codec/     pure TypeScript codec (no DOM besides Web Crypto) + tests
 src/worker/    Web Worker wrapper
 src/app/       React UI
 scripts/       CLI, sample/asset generators, benchmark, Python oracle vector generators, hook runner
-e2e/           Playwright journeys
+e2e/           Playwright journeys and checks for fixed bugs
 docs/          decisions, verification, robustness report, submission material
 .kiro/         specs, steering, hooks, custom agents
 ```

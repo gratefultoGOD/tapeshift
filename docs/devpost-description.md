@@ -1,12 +1,14 @@
 # TapeShift — Devpost submission draft
 
-**Category:** Resurrection · **Bonus category:** Best Student Project (Resurrection)
-**Tagline:** Store a file as sound. Get every byte back.
+**Category:** Costume Contest · **Bonus:** Best Student Project (Costume Contest)
+**Tagline:** A haunted 1970s data recorder that turns files into sound and raises them back, byte for byte.
 
-**Links (owner fills in):**
+**Links (filled in at publishing):**
 - Live app: `<DEPLOYMENT URL>`
 - GitHub: `<PUBLIC REPO URL>`
 - Video: `<YOUTUBE URL>`
+
+The headings below follow Devpost's project-story template, so each section can be pasted as it is.
 
 ## Inspiration
 
@@ -16,20 +18,41 @@ cassettes: a low tone for 0, a high tone for 1. For years, home computers loaded
 copy with any audio recorder, and inspect with nothing more than a spectrogram.
 
 TapeShift brings that technique back with the parts the 1970s formats lacked: error correction, integrity checks,
-encryption and a decoder that tells you exactly what it heard.
+encryption and a decoder that tells you exactly what it heard. For Kiroween it wears a costume that suits it: the data
+recorder you find in a dark room at midnight, still humming, with every needle and lamp alive.
 
 ## What it does
 
-- **Store to Tape:** turns any file of up to 16 KiB into a 48 kHz mono WAV of frequency-shift-keyed tones. You can
-  play it, see its frames on a waveform and spectrogram, and download it.
-- **Recover from Tape:** reads the WAV in any browser session, with no other data, and returns the exact original
-  file with its name. SHA-256 proves it. Damaged recordings are repaired with Reed-Solomon codes and parity frames.
-  When repair is impossible, it says so and offers no file.
-- **Signal Lab:** damages a recording reproducibly (noise, dropouts, speed error, tape high-frequency loss, hum,
-  fading) and compares clean and damaged decodes frame by frame, including cases built to fail.
+- **Store to Tape (REC):** turns any file of up to 16 KiB into a 48 kHz mono WAV of frequency-shift-keyed tones. You
+  can play it, watch its frames on a waveform and spectrogram, and download it.
+- **Recover from Tape (PLAY):** reads the WAV in any browser session, with no other data, and returns the exact
+  original file with its name. SHA-256 proves it. Damaged recordings are repaired with Reed-Solomon codes and parity
+  frames. When repair is impossible, it says so and offers no file.
+- **Signal Lab (TEST):** damages a recording reproducibly (noise, dropouts, speed error, tape high-frequency loss,
+  hum, fading) and compares clean and damaged decodes frame by frame, including cases built to fail.
 - **Password protection:** Argon2id and AES-256-GCM. The filename is encrypted too.
 - **See the bits:** the real samples around a sync word, with the bit decided for each symbol.
 - **60-second guided demo:** includes a real page reload, so you can see the audio is the only carrier.
+
+## The costume: every spooky part is an instrument
+
+The interface is an original, hand-built skeuomorphic deck: black moulded plastic with rivets, piano-key transport
+buttons, a backlit needle meter, green phosphor screens with scanlines, the cassette's paper J-card, embossed label
+tape and rubber-stamp ink. Nothing in it is decoration only:
+
+| Spooky element | What it tells you |
+| --- | --- |
+| Backlit VU needle | The real output level while the recording plays, read from a Web Audio analyser (0 VU = a full TapeShift recording) |
+| Green phosphor screens | The waveform, spectrogram and live oscilloscope, all drawn from the real samples |
+| Transport lamps on the decode stages | Where the decoder is and where it stopped: green when a stage finished, red where it failed, a blinking amber lamp while working, a lock while it waits for the password |
+| Ghosts and graves in the frame map | Healthy frames get a tick, frames repaired by Reed-Solomon get stitches, frames rebuilt from parity rise as ghosts, lost frames are graves. Each status has its own shape, so colour is never the only cue |
+| Rubber stamp on the J-card | "VERIFIED" is stamped only after the recovered bytes match their SHA-256; "UNVERIFIED" when no file can be offered |
+| SNR needle with a LIMIT mark | The decoder's SNR estimate (labelled as an estimate) next to the lowest SNR at which every simulated white-noise trial still recovered (measured) |
+| Cassette reels | They turn while audio plays or a decode runs, and the tape pack moves from the left hub to the right as playback advances |
+
+The costume keeps the app usable: keyboard navigation (arrow keys across the piano keys), visible focus, text
+alternatives for every meter and lamp, `prefers-reduced-motion` support, and a layout checked at 390 px. All artwork is
+SVG and CSS drawn for this project; there are no web fonts, images from elsewhere or third-party requests.
 
 ## Who it is for
 
@@ -40,7 +63,7 @@ encryption and a decoder that tells you exactly what it heard.
 
 ## How we built it
 
-- **Codec in TypeScript, about 2,700 lines plus 1,100 lines of tests, runtime-agnostic.**
+- **Codec: about 2,800 lines of TypeScript with about 1,800 lines of tests, runtime-agnostic.**
   - Container with SHA-256, optional deflate and AES-GCM.
   - 128-byte frames with CRC-32, RS(182,150) inner code and column-wise Reed-Solomon parity frames.
   - LFSR whitening and the CCSDS sync word.
@@ -50,44 +73,53 @@ encryption and a decoder that tells you exactly what it heard.
   - Gardner timing recovery and sync search.
   - Reed-Solomon errors-and-erasures decoding using soft reliability, plus parity rebuild.
   - Nothing is accepted without CRC and SHA-256.
-- **Web app.** React 19, Vite 8 and Tailwind 4. The codec runs in a Web Worker. Canvas waveform and STFT spectrogram,
-  and a Web Audio oscilloscope while playing. Strict Content-Security-Policy; no backend.
+- **Web app: about 3,300 lines.** React 19, Vite 8 and Tailwind 4. The codec runs in a Web Worker. Canvas waveform and
+  STFT spectrogram, SVG meters and cassette, a Web Audio analyser for the needle and scope. Strict
+  Content-Security-Policy; no backend.
 - **Verification.**
-  - 238 fast and 28 slow Vitest tests, including fast-check properties.
-  - 6 Playwright journeys in Chrome.
+  - 324 fast and 34 slow Vitest tests, with 16 fast-check property checks.
+  - 15 Playwright checks in Chrome (6 journeys and 9 checks for fixed bugs).
   - Reed-Solomon checked against Python `reedsolo` vectors and Argon2id against `argon2-cffi` vectors.
   - A seeded benchmark whose measured bit error rate follows non-coherent FSK theory.
-- **Kiro.** Requirements-first specs with correctness properties mapped to tests. Steering that turns honesty rules
-  into tests. Command hooks for typecheck and tests. Two clean-context reviewer agents whose findings became seven
-  fixes. Details: `docs/kiro-development-story.md`.
+  - A golden baseline of 67 decodes that proves bug fixes changed nothing else.
+- **Kiro.** Requirements-first specs with correctness properties mapped to tests, a bugfix spec for ten defects,
+  steering that turns honesty rules into tests, command hooks, and two clean-context reviewer agents whose findings
+  became seven fixes. Details: `docs/kiro-development-story.md`.
 
 ## Measured results
 
 - In simulated white noise, the Reliable profile recovered every trial down to −3 dB SNR and Fast down to 0 dB SNR.
 - ±10% steady speed error is measured and corrected.
-- Two to three 400 ms dropouts are rebuilt from parity.
-- Decoding runs hundreds of times faster than real time.
+- Up to three (Reliable) or two (Fast) 400 ms dropouts were rebuilt from parity in every trial.
+- A 16 KiB recording decoded 548× (Reliable) and 467× (Fast) faster than real time in Node (one run, 2026-12-01).
 
 Full tables: `docs/robustness-report.md`.
 
-## Challenges
+## Challenges we ran into
 
 - Making the decoder work on files that went through other software (resampled to 44.1 or 22.05 kHz, float, stereo,
   extra chunks, padding, clipping). Sample alignment can't be assumed.
 - Keeping metrics honest: SNR is labelled an estimate and checked against the simulator within 1.5 dB; every Signal
-  Lab preset outcome is asserted by tests.
-- Security of untrusted input: the review found that a crafted header could force an expensive key derivation before
+  Lab preset outcome is asserted by tests; speed is shown only when the leader tone was actually measured.
+- Security of untrusted input: a review found that a crafted header could force an expensive key derivation before
   authentication. It is now bounded.
+- A bug hunt found ten defects that the passing test suite had missed. For example, a WAV with no samples froze the
+  page, because an axis loop stepped by zero; the stage tracker ticked stages that had failed; and stereo with one
+  inverted channel was decoded as silence. Each was reproduced first, then fixed with a test.
 
-## Accomplishments
+## Accomplishments that we're proud of
 
 - A complete round trip from bytes to sound and back that survives a reload, a different browser or a separate process.
 - Real FEC, cross-checked against independent implementations, rather than a demo that only looks like it works.
+- A haunting interface in which nothing spooky is fake: every needle, lamp, ghost and stamp is driven by a measurement
+  or a check.
 
 ## What we learned
 
 - Timing recovery is the hard part of a modem. Most real defects were in what happens across silence and dropouts.
 - A clean-context reviewer finds things the author's context hides.
+- Spooky design works best as an instrument panel. Real readings make a darker room feel alive; decoration would only
+  hide the data.
 
 ## Limitations (stated in the app)
 
@@ -97,7 +129,7 @@ Full tables: `docs/robustness-report.md`.
 - Wow and flutter are not modelled. No microphone input yet. Lossy audio formats must be converted to WAV.
 - The format is new, so vintage machines cannot load it. Tested in Chrome only.
 
-## What's next
+## What's next for TapeShift
 
 - Validate with real cassette decks and publish the measured results.
 - Microphone and line-in decoding with an AudioWorklet.
@@ -107,8 +139,8 @@ Full tables: `docs/robustness-report.md`.
 
 ## Original contribution and pre-existing work
 
-All code, the sample text, the pixel-art PNG and the cassette illustration were created during the submission period
-for this project. Third-party open-source libraries used:
+All code, the sample text, the pixel-art PNG, the cassette illustration and the interface artwork were created during
+the submission period for this project. Third-party open-source libraries used:
 
 - React (MIT).
 - fflate (MIT), for deflate.
@@ -121,18 +153,13 @@ container are new.
 
 ## Built with
 
-TypeScript · React · Vite · Tailwind CSS · Web Workers · Web Audio API · Web Crypto (AES-GCM) · WebAssembly
-(Argon2id via hash-wasm) · fflate · Vitest · fast-check · Playwright · Kiro
+TypeScript · React · Vite · Tailwind CSS · Canvas 2D · SVG · Web Workers · Web Audio API · Web Crypto (AES-GCM) ·
+WebAssembly (Argon2id via hash-wasm) · fflate · Vitest · fast-check · Playwright · Kiro
 
-## Screenshots to upload
+## Gallery images to upload
 
-1. `docs/screenshots/01-home.png` (home)
-2. `docs/screenshots/02-store-result.png` (recording with frame lanes and spectrogram)
-3. `docs/screenshots/03-recover-result.png` (verified recovery with SHA-256 comparison and bit view)
-4. `docs/screenshots/04-lab-dropouts.png` (dropouts rebuilt from parity)
-5. `docs/screenshots/05-lab-failure.png` (honest failure beyond the limit)
-6. `docs/screenshots/06-password-unlocked.png` (encrypted image unlocked)
-7. `docs/screenshots/07-mobile-store.png` (mobile layout)
+3:2 images made for the Devpost gallery are in `docs/screenshots/devpost/`. The full-page screenshots in
+`docs/screenshots/` are for the README and the docs.
 
 ## Best Student Project: what the owner enters on Devpost
 

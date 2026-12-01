@@ -64,7 +64,7 @@ Each entry lists the decision, the alternatives considered, and the evidence. Fo
 ## AD-8 Runtime architecture
 
 - Pure TypeScript codec usable in browser, worker and Node; React UI calls it through one module Web Worker.
-- **Alternatives:** WebAssembly codec (not needed: decoding runs 180–990× faster than real time in Node, see the
+- **Alternatives:** WebAssembly codec (not needed: decoding runs about 180–550× faster than real time in Node, see the
   report); AudioWorklet (useful later for live microphone input, not for file decoding).
 - No backend, no accounts, no storage of user data. Static hosting with a strict CSP.
 
@@ -74,12 +74,30 @@ Each entry lists the decision, the alternatives considered, and the evidence. Fo
 - TypeScript pinned to 6.0.x because typescript-eslint 8.73 supports `<6.1` (npm's latest TypeScript is 7.0.2).
 - Development ran on Node 26.8.0-alpha; `engines` allows Node ≥ 22.12 (the CI workflow uses Node 22, not yet run).
 
+## AD-10 Interface: a costume in which every spooky part is an instrument
+
+- **Chosen:** the app is dressed as a 1970s data cassette recorder found at midnight (Costume Contest). Deck plastic,
+  piano-key section keys, a backlit VU meter, green phosphor screens, the cassette's paper J-card, embossed labels and
+  rubber stamps, all drawn in SVG and CSS for this project. Each spooky element shows a measurement or a check: the VU
+  needle is the real output level, stage lamps come from the report's stop point, ghosts mark frames rebuilt from
+  parity, and the "VERIFIED" stamp appears only after SHA-256 matches.
+- **Alternatives:** the first design, a generic dark dashboard (clear but forgettable); horror decoration such as
+  blood or jump scares (it would hide the data and hurt accessibility); a retro terminal or pixel style (it fits
+  computers, not cassettes); photographic textures and web fonts (they need outside assets and network requests,
+  which the CSP `connect-src 'self'` rules out).
+- **Why:** the category asks for spooky elements that enhance the app's function, and the product rules ask for honest,
+  measured metrics. An instrument panel satisfies both.
+- **Evidence:** 15 Playwright checks pass on the redesign, including the 390 px layout, zero console errors and one
+  glyph per frame status; motion stops under `prefers-reduced-motion`; screenshots in `docs/screenshots/`.
+
 ## Known risks
 
 | Risk | Impact | Mitigation / status |
 | --- | --- | --- |
 | No real cassette test | Claims could exceed reality | Copy says "designed to be recordable"; listed under limitations |
 | Wow and flutter (fast speed variation) | Timing loop may slip on real tape | Steady speed error tested to ±10%; flutter not modelled |
-| Dropout ending exactly at a codeword start | Frame lost without preamble re-lock | Outer parity rebuilds it; not specifically tested |
+| Dropout ending exactly at a codeword start | Frame lost without preamble re-lock | Outer parity rebuilds it. A scratch sweep of 640 dropout placements (3–400 ms, clean and 12 dB SNR, both profiles) lost no frame beyond the ones each dropout touched; the sweep is not in the committed suite |
+| Audio cut right after the last frame | Last frame lost (found as Bug 10) | Half-window rule for the final symbol; tested for cuts E+0 to E+3 in `decoder.test.ts` |
+| Frame-status lane above the decode waveform | Colour only | The frame map under it carries one glyph per status; the lane itself was left out of the bugfix scope |
 | Lossy re-encoding (MP3/AAC) | Not accepted directly | User must convert to WAV; limitation stated in the UI |
 | Node 26 alpha used locally | Tooling differences on LTS | CI workflow on Node 22 prepared, not run yet |

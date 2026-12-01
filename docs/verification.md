@@ -1,6 +1,8 @@
 # Verification log
 
-Results recorded on 2026-11-19 on Windows 11, Node 26.8.0-alpha, Chrome (installed channel), Intel i5-12450H.
+Results recorded on 2026-11-29 and 2026-12-01 (after the robustness-and-honesty fixes and the interface redesign) on
+Windows 11, Node 26.8.0-alpha, Chrome (installed channel), Intel i5-12450H. `docs/robustness-report.md` was
+re-measured on 2026-12-01 with the fixed codec. The first log, from 2026-11-19, is in the git history.
 Re-run everything with:
 
 ```bash
@@ -15,10 +17,49 @@ npm run bench       # regenerates docs/robustness-report.md
 | --- | --- | --- |
 | Typecheck (app + node configs) | `npm run typecheck` | pass |
 | Lint | `npm run lint` | pass, 0 problems |
-| Fast tests (10 files) | `npm run test:fast` | **238 passed** (~2.5 s) |
-| Slow tests (3 files) | `npx vitest run --project slow` | **28 passed** (~10 s) |
-| Production build | `npm run build` | pass (JS 300 kB, 95 kB gzip; worker 75 kB) |
-| Browser journeys | `npm run test:e2e` | **6 passed** (~13 s) |
+| Fast tests (18 files) | `npm run test:fast` | **324 passed** (~3.1 s) |
+| Slow tests (4 files) | `npx vitest run --project slow` | **34 passed** (~14 s) |
+| Production build | `npm run build` | pass (JS 317 kB, 100 kB gzip; CSS 42 kB, 9 kB gzip; worker 78 kB) |
+| Browser checks | `npm run test:e2e` | **15 passed** (6 journeys + 9 fix checks; 21.9 s of tests with 2 workers, after the build) |
+
+## Robustness and honesty fixes (2026-11-29)
+
+Spec: `.kiro/specs/robustness-and-honesty-fixes/` (bugfix.md, design.md). Each defect was reproduced before the fix.
+
+| Bug | Before | After | Test |
+| --- | --- | --- | --- |
+| 1 | A WAV with zero samples froze Recover and Signal Lab (time-axis loop with step 0) | Bounded ticks; "The WAV contains no audio samples." | `axis.test.ts` (property), `decoder.test.ts`, `e2e/fixes.spec.ts` |
+| 2 | Every stage showed a check mark after any finished decode | Report carries `stoppedAt`; tracker shows done / failed / waiting / not reached | `decoder.test.ts`, `stages.test.ts`, e2e |
+| 3 | Opposite-polarity stereo cancelled to "silent" | Strongest channel decoded, with a warning | `wav.test.ts` (property over channel gain) |
+| 4 | Unfinalized RIFF or data size made valid audio unreadable | Rest of file used, with a warning, inside every cap | `wav.test.ts` (property over header sizes) |
+| 5 | Speed shown as a measured 0.00 % without a leader | Speed reported only when measured; "Not measured" in UI and CLI | `decoder.test.ts`, `cli.slow.test.ts`, e2e |
+| 6 | Signal Lab result showed the live seed | Seed and download name come from the run shown | e2e |
+| 7 | Unknown profile: raw `TypeError` (encode), "sample rate too low" (decode); `toString` produced an empty WAV | `INVALID_INPUT` naming the profile, before any work; CLI exits 1 | `encoder.test.ts`, `decoder.test.ts`, `cli.slow.test.ts` |
+| 8 | Unhandled promise rejections (sample fetch, Web Crypto, Lab clean decode, Load WAV, playback) | Readable inline errors, 200 MiB check in Lab | `stages.test.ts`, e2e |
+| 9 | Frame status told apart by colour only | One shape per status (check, stitches, ghost, tombstone) | e2e |
+| 10 | Last frame lost when the audio ended 0 to 3 samples after it | Final symbol read when half its window is audio | `decoder.test.ts`, `demodulator.test.ts` |
+
+Preservation: `src/codec/preservation.slow.test.ts` decodes 67 recordings (clean, all Signal Lab presets × 3 seeds × 2
+profiles, stereo, 44.1 kHz float, 8-bit, padded/inverted/clipped, truncated, leaderless, non-TapeShift) and compares every
+report field except timings with `src/codec/__fixtures__/decode-baseline.json`, captured from commit `b7ce9b3` before
+any fix. Statuses, codes, messages, warnings, frame statuses, counts and recovered files must be identical;
+floating-point estimates are compared within 1e-3 (1e-6 for the speed ratio and symbol period) and sample positions
+within one sample, so the check also holds on other JavaScript engines. All 67 match; the only allowed difference is
+Bug 5 (no speed ratio without a measured leader, 4 recordings).
+
+I3, worker decode request parses the WAV once (`decodeRecordingWithAudio`). Measured with
+`scripts/measure-decode-memory.ts` on a deterministic 599 s, 48 kHz noise WAV (54.8 MiB), one fresh Node process per run:
+
+| Path | Runs | Peak RSS |
+| --- | --- | --- |
+| Two parses (old worker path), before the fixes | 3 | 716–717 MiB |
+| Two parses, after the fixes | 2 | 713 MiB |
+| One parse (new worker path) | 3 | 714–732 MiB |
+
+Peak memory did not change measurably: the second parse ran after the decoder's own buffers had already set the peak.
+The change removes the duplicate parse and the second sample copy that the worker held after decoding, nothing more.
+Decode times varied between sessions (3.5–4.0 s in the first session, 1.3–1.4 s later for both paths), so no speed-up is
+claimed.
 
 ## Milestone A proof: file → FSK WAV → separate process → identical file
 
@@ -57,9 +98,12 @@ The input was 4,096 bytes from `System.Random(2026)`. The same proof runs automa
 | Argon2id | 4 `argon2-cffi` 25.1.0 vectors including the default cost (64 MiB, t=3) | `crypto.test.ts` | pass |
 | Statelessness | encode and decode in separate OS processes; encode in one browser context, decode in a brand-new context; real page reload in the guided demo | `cli.slow.test.ts`, `e2e/journey.spec.ts` | pass |
 | Determinism | identical WAV bytes for repeated encodes; identical impaired samples for the same seed | `roundtrip.test.ts`, `impairments.test.ts` (Property 5) | pass |
-| UI / e2e | encode → download → new context → decode → download → SHA-256 compare; demo with reload; sample recordings; Signal Lab success + honest failure; password locked/wrong/right; 390 px mobile layout without horizontal overflow; no console errors | `e2e/journey.spec.ts` | 6/6 pass |
+| UI / e2e | encode → download → new context → decode → download → SHA-256 compare; demo with reload; sample recordings; Signal Lab success + honest failure; password locked/wrong/right; 390 px mobile layout without horizontal overflow; no console errors | `e2e/journey.spec.ts`, `e2e/fixes.spec.ts` | 15/15 pass |
 | Estimates | pre-encode duration, WAV size and frame counts equal the real encode (plain and encrypted) | `encoder.test.ts` | pass |
-| Metrics honesty | SNR estimate within 1.5 dB of the simulated SNR at 3, 10, 20 dB; speed estimate within 0.001 | `robustness.slow.test.ts` | pass |
+| Metrics honesty | SNR estimate within 1.5 dB of the simulated SNR at 3, 10, 20 dB; speed estimate within 0.001; speed reported only when the leader was measured | `robustness.slow.test.ts`, `decoder.test.ts` | pass |
+| Codec module units | GF(2^8) field axioms (fast-check), byte reader/writer bounds, modulator layout and phase continuity, discriminator and timing recovery, FFT against a direct DFT, decoder report consistency | `gf256`, `bytes`, `modulator`, `demodulator`, `analysis`, `decoder` `.test.ts` | pass |
+| Preservation | 67-recording golden baseline from before the latest fixes | `preservation.slow.test.ts` | pass |
+| UI logic | bounded time ticks for any duration and identical ticks for real ones (fast-check), stage states for every status and stop point, speed text, error helpers | `src/app/lib/*.test.ts` | pass |
 
 ## Measured robustness summary
 
@@ -72,7 +116,7 @@ From `docs/robustness-report.md` (2,048 random bytes, 5 seeds per noise level):
 | Steady speed error recovered | ×0.90 to ×1.10 | ×0.90 to ×1.10 |
 | 400 ms dropouts, all 3 seeds recovered | up to 3 | up to 2 |
 | Low-pass (tape HF loss) recovered down to | 1.5 kHz | 2 kHz |
-| Decode speed (16 KiB file) | ~680–990× real time | ~460–800× real time |
+| Decode speed (16 KiB file, one run on 2026-12-01) | 548× real time | 467× real time |
 
 Measured raw BER matches non-coherent FSK theory within the noise of the measurement
 (e.g. Reliable at −3 dB: 4.0e-3 measured, 3.3e-3 theory).

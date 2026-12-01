@@ -6,7 +6,9 @@ inclusion: manual
 
 Official sources (re-check before submitting): https://kiroween.devpost.com/ and https://kiroween.devpost.com/rules
 
-- Category: **Resurrection**. Also enter **Best Student Project: Resurrection** (entrant is an individual university student).
+- Category: **Costume Contest** (haunting, polished UI whose spooky elements enhance the app's function). Also enter
+  **Best Student Project: Costume Contest** (entrant is an individual university student). Changed from Resurrection
+  on 2026-11-29, when the owner asked for the Costume Contest redesign; the app's story stays a resurrection.
 - Deadline: **December 4, 2026, 2:00 PM PST** (December 5, 01:00 Türkiye time). Aim to finish recording and upload a day early.
 - Project must be new work from the submission period (Oct 30 - Dec 4, 2026). Git history is the evidence; do not rewrite it.
 - Judging (20% each): Potential Impact, Technological Implementation (incl. meaningful Kiro use), Design, Innovation/Idea, Presentation.
