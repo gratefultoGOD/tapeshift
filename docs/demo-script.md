@@ -10,9 +10,9 @@ Before recording:
 - Turn off "reduce motion" in the operating system for this recording, so the reels and lamps move.
 - Keep a second browser (or a private window) ready for the "different browser" shot.
 
-The app is entered in **Resurrection** and **Costume Contest**, so the video shows both. The voice-over tells the
-resurrection story: 1970s cassette data storage, brought back with modern error correction. The picture shows the
-costume: the first ten seconds hold on the deck, and every later shot ties a spooky element to what it measures.
+The category is **Resurrection**. The voice-over tells the story: 1970s cassette data storage, brought back with
+modern error correction. The picture shows the haunted deck: the first ten seconds hold on it, and every later shot
+ties a spooky element to what it measures.
 
 | Time | Shot | Action on screen | Voice-over (suggested) |
 | --- | --- | --- | --- |

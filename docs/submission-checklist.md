@@ -15,22 +15,16 @@ before submitting in case anything changed.
 
 Suggested internal deadline: everything uploaded by **Dec 3**.
 
-## Categories
+## Category
 
-Entered in **Resurrection** and **Costume Contest** (owner's decision, 2026-12-01). Bonus: **Best Student Project**
-in each entered category.
+**Resurrection:** "Bring your favorite dead technology back to life." Here the dead technology is cassette data
+storage (Kansas City Standard, 1975). Bonus: **Best Student Project: Resurrection**.
+`docs/devpost-description.md` explains the fit in "Why it is a Resurrection".
 
-- **Resurrection** asks to bring a dead technology back to life: here it is cassette data storage (Kansas City
-  Standard, 1975).
-- **Costume Contest** asks for a haunting, polished interface whose spooky elements enhance the app's function.
-- `docs/devpost-description.md` has a section on how the app fits each one.
-
-**Check before submitting.** The overview page asks entrants to submit the app "into one of the following
-categories" and to "select your category" (singular). It also says a project can win one Overall Prize or one
-Category Prize, not both. The agent could not read the full rules: the page returned HTTP 403. Before submitting,
-confirm in the Devpost form, or in the Kiro Discord (#kiroween-hackathon), that one submission may select both
-categories. If the form allows only one, pick one. Do not enter a second copy of the same project without checking
-the rules first.
+The haunted interface was designed with Costume Contest in mind, and entering both categories was considered. The
+overview page asks for one category per submission ("into one of the following categories"), so the owner kept
+Resurrection on 2026-12-01. The interface stays as the app's design. Do not enter a second copy of the project in
+another category.
 
 ## Requirements
 
@@ -38,7 +32,7 @@ Status key: ✅ done in the repo · 🟡 prepared, needs an owner action · ⬜ 
 
 | # | Requirement (rules) | Status | Evidence / owner action |
 | --- | --- | --- | --- |
-| 1 | Working software application built with Kiro, in a category | ✅ | App in `src/`; categories **Resurrection** and **Costume Contest** (see "Check before submitting") |
+| 1 | Working software application built with Kiro, in a category | ✅ | App in `src/`; category **Resurrection** |
 | 2 | Runs consistently and works as shown in the video and description | ✅ | `docs/verification.md` (324 fast + 34 slow tests, 15 e2e checks) |
 | 3 | New project made during the submission period; disclose pre-existing code | ✅ | Git history starts 2026-11-19; third-party libraries listed in README and `devpost-description.md` |
 | 4 | Text description of features and functionality | 🟡 | `docs/devpost-description.md`, in Devpost's section order; owner pastes it |
@@ -48,7 +42,7 @@ Status key: ✅ done in the repo · 🟡 prepared, needs an owner action · ⬜ 
 | 8 | Open-source license detectable in GitHub's About section | 🟡 | `LICENSE` (MIT) at the root; check that GitHub shows "MIT license" after pushing |
 | 9 | `/.kiro` directory at the repo root, **not** gitignored | ✅ | 23 files (`git ls-files .kiro` after the last commit); `.gitignore` has a note not to ignore it |
 | 10 | Kiro usage write-up | ✅ | `docs/kiro-development-story.md`, with a section for each topic the rules list (IDE/CLI/Web/Crew, custom agents, hooks, specs, steering, MCP, PBT, powers) |
-| 11 | Identify category and bonus prizes | 🟡 | Owner selects Resurrection and Costume Contest (if the form allows both) and Best Student Project |
+| 11 | Identify category and bonus prizes | 🟡 | Owner selects Resurrection and Best Student Project: Resurrection in the form |
 | 12 | Everything in English | ✅ | Repo, UI and drafts are in English |
 | 13 | Original work, no infringing material | ✅ | All assets created for the project (`public/samples/README.md`, SVG and CSS artwork) |
 
@@ -80,7 +74,7 @@ Status key: ✅ done in the repo · 🟡 prepared, needs an owner action · ⬜ 
    3:00.
 7. **Devpost:** fill in every field from the table above and submit before the internal deadline.
 
-## Best Student Project (bonus, in each entered category)
+## Best Student Project: Resurrection (bonus)
 
 Entered by the owner **only in the Devpost form**, never in the repository:
 

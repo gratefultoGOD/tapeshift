@@ -1,6 +1,6 @@
 # TapeShift — Devpost submission draft
 
-**Categories:** Resurrection and Costume Contest · **Bonus:** Best Student Project, in each entered category
+**Category:** Resurrection · **Bonus:** Best Student Project (Resurrection)
 **Tagline:** A haunted 1970s data recorder that turns files into sound and raises them back, byte for byte.
 
 **Links (filled in at publishing):**
@@ -18,8 +18,8 @@ cassettes: a low tone for 0, a high tone for 1. For years, home computers loaded
 copy with any audio recorder, and inspect with nothing more than a spectrogram.
 
 TapeShift brings that technique back with the parts the 1970s formats lacked: error correction, integrity checks,
-encryption and a decoder that tells you exactly what it heard. For Kiroween it wears a costume that suits it: the data
-recorder you find in a dark room at midnight, still humming, with every needle and lamp alive.
+encryption and a decoder that tells you exactly what it heard. For Kiroween it comes back looking like the machine it
+resurrects: the data recorder you find in a dark room at midnight, still humming, with every needle and lamp alive.
 
 ## What it does
 
@@ -34,16 +34,18 @@ recorder you find in a dark room at midnight, still humming, with every needle a
 - **See the bits:** the real samples around a sync word, with the bit decided for each symbol.
 - **60-second guided demo:** includes a real page reload, so you can see the audio is the only carrier.
 
-## Why it fits Resurrection and Costume Contest
+## Why it is a Resurrection
 
-- **Resurrection:** the dead technology is cassette data storage, the 1975 Kansas City Standard and 1200-baud CUTS.
-  TapeShift brings it back for modern files and adds what the originals lacked. That means Reed-Solomon error
-  correction, CRC and SHA-256 integrity checks, AES-GCM encryption, speed correction, and a decoder that shows exactly
-  what it heard.
-- **Costume Contest:** the interface is the data recorder itself, and each spooky element shows something real: a
-  level, a stage, a repaired or lost frame, a verified hash. The next section lists them.
+- **The dead technology:** cassette data storage, from the 1975 Kansas City Standard and 1200-baud CUTS. Home
+  computers used it before floppy disks.
+- **Brought back with today's tools:** Reed-Solomon error correction, CRC and SHA-256 integrity checks, AES-GCM
+  encryption, speed correction from the leader tone, and a decoder that shows exactly what it heard.
+- **Useful now:** an offline, inspectable way to carry small files through any channel that carries sound, and a
+  hands-on lab for modulation, timing recovery and error correction.
+- **It looks the part:** the interface is the resurrected machine itself, and each spooky element shows something
+  real. The next section lists them.
 
-## The costume: every spooky part is an instrument
+## Design: every spooky part is an instrument
 
 The interface is an original, hand-built skeuomorphic deck: black moulded plastic with rivets, piano-key transport
 buttons, a backlit needle meter, green phosphor screens with scanlines, the cassette's paper J-card, embossed label
@@ -59,7 +61,7 @@ tape and rubber-stamp ink. Nothing in it is decoration only:
 | SNR needle with a LIMIT mark | The decoder's SNR estimate (labelled as an estimate) next to the lowest SNR at which every simulated white-noise trial still recovered (measured) |
 | Cassette reels | They turn while audio plays or a decode runs, and the tape pack moves from the left hub to the right as playback advances |
 
-The costume keeps the app usable: keyboard navigation (arrow keys across the piano keys), visible focus, text
+The design keeps the app usable: keyboard navigation (arrow keys across the piano keys), visible focus, text
 alternatives for every meter and lamp, `prefers-reduced-motion` support, and a layout checked at 390 px. All artwork is
 SVG and CSS drawn for this project; there are no web fonts, images from elsewhere or third-party requests.
 

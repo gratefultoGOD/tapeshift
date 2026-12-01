@@ -67,7 +67,7 @@ Everything runs locally in the browser; the codec runs in a Web Worker.
 3. THE App SHALL respect `prefers-reduced-motion`.
 4. THE App SHALL pass `npm run typecheck`, `npm run lint`, and the Playwright journeys in `e2e/`.
 
-### Requirement 6: Haunting interface (Costume Contest)
+### Requirement 6: Haunting interface
 
 **User Story:** As a judge, I want a haunting interface whose spooky parts help me understand what the decoder did.
 

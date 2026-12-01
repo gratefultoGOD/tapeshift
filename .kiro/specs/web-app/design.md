@@ -38,7 +38,7 @@ glyphs), `BitsView`, `HashCompare` (stamped verdict), `FilePreview` (text and PN
 `DecodeResult`, `DemoGuide`, and the primitives in `ui.tsx` (`Button` keys, `Card` panels, `Stat` readouts, `Lamp`,
 `Toggle`, `Segmented`).
 
-## Visual language: the costume (Costume Contest)
+## Visual language: the costume (the resurrected machine)
 
 The app is dressed as a 1970s data cassette recorder found in a dark room at midnight. Rule: **every spooky element
 is an instrument**; it shows a measurement or a check, never decoration only.

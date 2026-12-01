@@ -228,7 +228,7 @@ Screenshots from these runs were reviewed by the agent and led to design fixes:
 - On a 390 px screen, the "Download WAV" button wrapped.
 - Random dropout positions clustered inside the leader, so the "two dropouts" demo showed no rebuilt frame. The
   simulator now uses stratified positions, and the e2e test asserts that a frame was rebuilt.
-- After the Costume Contest redesign, full-page screenshots showed a band where the page background stopped at the
+- After the haunted-deck redesign, full-page screenshots showed a band where the page background stopped at the
   height of the first screen (a fixed background layer). The background now scrolls with the page.
 - Nine more Playwright checks cover the fixed bugs. One of them is a responsiveness probe: the page must answer
   within 5 s after a WAV with no samples is dropped in, which the unfixed build could not do.
@@ -246,7 +246,7 @@ Screenshots from these runs were reviewed by the agent and led to design fixes:
 | Claim | Where to look |
 | --- | --- |
 | Specs, steering, hooks, agents | `.kiro/` (23 files, all committed) |
-| Commit history | `78ef4b1` codec → `f0b66a5` web app → `4c54bf6` security fixes → `ab2a1ac` DSP fixes → `b7ce9b3` docs → `942abab` bugfix spec fixes and Costume Contest redesign → submission docs |
+| Commit history | `78ef4b1` codec → `f0b66a5` web app → `4c54bf6` security fixes → `ab2a1ac` DSP fixes → `b7ce9b3` docs → `942abab` bugfix spec fixes and the haunted-deck redesign → submission docs (the category settled on Resurrection) |
 | Golden baseline (preservation) | `src/codec/__fixtures__/decode-baseline.json`, `src/codec/preservation.slow.test.ts` |
 | Test results | `docs/verification.md` |
 | Measured robustness | `docs/robustness-report.md` (`npm run bench`) |

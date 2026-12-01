@@ -76,8 +76,7 @@ Each entry lists the decision, the alternatives considered, and the evidence. Fo
 
 ## AD-10 Interface: a costume in which every spooky part is an instrument
 
-- **Chosen:** the app is dressed as a 1970s data cassette recorder found at midnight (for Costume Contest, next to
-  the Resurrection story of the codec). Deck plastic,
+- **Chosen:** the app is dressed as the machine it resurrects, a 1970s data cassette recorder found at midnight. Deck plastic,
   piano-key section keys, a backlit VU meter, green phosphor screens, the cassette's paper J-card, embossed labels and
   rubber stamps, all drawn in SVG and CSS for this project. Each spooky element shows a measurement or a check: the VU
   needle is the real output level, stage lamps come from the report's stop point, ghosts mark frames rebuilt from
@@ -86,8 +85,9 @@ Each entry lists the decision, the alternatives considered, and the evidence. Fo
   blood or jump scares (it would hide the data and hurt accessibility); a retro terminal or pixel style (it fits
   computers, not cassettes); photographic textures and web fonts (they need outside assets and network requests,
   which the CSP `connect-src 'self'` rules out).
-- **Why:** the category asks for spooky elements that enhance the app's function, and the product rules ask for honest,
-  measured metrics. An instrument panel satisfies both.
+- **Why:** Kiroween asks for something wicked, and the product rules ask for honest, measured metrics. An instrument
+  panel satisfies both, and for a Resurrection entry the resurrected machine is the most fitting look. The design was
+  first aimed at Costume Contest; the entry stays in Resurrection (one category per submission).
 - **Evidence:** 15 Playwright checks pass on the redesign, including the 390 px layout, zero console errors and one
   glyph per frame status; motion stops under `prefers-reduced-motion`; screenshots in `docs/screenshots/`.
 

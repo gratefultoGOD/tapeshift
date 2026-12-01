@@ -25,7 +25,7 @@ Verification: `npm run verify` and `npm run test:e2e`.
 - [ ] 11. Mobile layout pass on a real phone and a screen-reader pass (NVDA or VoiceOver)
   - _Requirements: 5.2_
 - [ ]* 12. Offline PWA (service worker + manifest)
-- [x] 13. Costume Contest redesign: deck materials, piano-key sections, VU and SNR needle meters, phosphor screens,
+- [x] 13. Haunted-deck redesign: deck materials, piano-key sections, VU and SNR needle meters, phosphor screens,
   stage lamps, J-card verdicts with stamps, frame glyphs, reduced-motion support
   - Done from the owner's brief before this task was written down; checked with screenshots and the e2e suite
   - _Requirements: 6.1-6.6, 5.2, 5.3_

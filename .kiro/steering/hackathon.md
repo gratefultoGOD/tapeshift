@@ -6,12 +6,10 @@ inclusion: manual
 
 Official sources (re-check before submitting): https://kiroween.devpost.com/ and https://kiroween.devpost.com/rules
 
-- Categories: **Resurrection** (cassette data storage brought back) **and Costume Contest** (haunting, polished UI
-  whose spooky elements enhance the app's function), the owner's decision of 2026-12-01. Also enter **Best Student
-  Project** in each (entrant is an individual university student).
-- The overview page says to submit "into one of the following categories". The full rules could not be fetched (HTTP
-  403). Before submitting, confirm that one submission may select both. If not, ask the owner which one to keep; never
-  enter duplicate copies of the project.
+- Category: **Resurrection**. Also enter **Best Student Project: Resurrection** (entrant is an individual university student).
+- The haunted-deck interface (2026-11-29) was designed with Costume Contest in mind. Entering both was considered, but
+  the overview page asks for one category per submission, so the owner kept Resurrection on 2026-12-01. Never enter a
+  second copy of the project in another category.
 - Deadline: **December 4, 2026, 2:00 PM PST** (December 5, 01:00 Türkiye time). Aim to finish recording and upload a day early.
 - Project must be new work from the submission period (Oct 30 - Dec 4, 2026). Git history is the evidence; do not rewrite it.
 - Judging (20% each): Potential Impact, Technological Implementation (incl. meaningful Kiro use), Design, Innovation/Idea, Presentation.
