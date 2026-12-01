@@ -33,7 +33,7 @@ Status key: ✅ done in the repo · 🟡 prepared, needs an owner action · ⬜ 
 | # | Requirement (rules) | Status | Evidence / owner action |
 | --- | --- | --- | --- |
 | 1 | Working software application built with Kiro, in a category | ✅ | App in `src/`; category **Resurrection** |
-| 2 | Runs consistently and works as shown in the video and description | ✅ | `docs/verification.md` (324 fast + 34 slow tests, 15 e2e checks) |
+| 2 | Runs consistently and works as shown in the video and description | ✅ | `docs/verification.md` (324 fast + 34 slow tests, 16 e2e checks) |
 | 3 | New project made during the submission period; disclose pre-existing code | ✅ | Git history starts 2026-11-19; third-party libraries listed in README and `devpost-description.md` |
 | 4 | Text description of features and functionality | 🟡 | `docs/devpost-description.md`, in Devpost's section order; owner pastes it |
 | 5 | URL to the working app, free for judges | ✅ | https://gratefultogod.github.io/tapeshift/ (GitHub Pages, deployed and smoke-tested on 2026-12-01) |

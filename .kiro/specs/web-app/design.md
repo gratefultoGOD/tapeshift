@@ -76,5 +76,6 @@ Playwright against the production build in installed Chrome; any console error f
 - `e2e/journey.spec.ts` (6 journeys): encode → download → new browser context → decode → byte compare; guided demo
   with a real reload; sample recordings; Signal Lab recoverable and failing presets; password locked/wrong/right;
   390 px layout without horizontal overflow.
-- `e2e/fixes.spec.ts` (9 checks): zero-sample WAV in Recover and Lab, stage tracker states, unmeasured speed, Lab run
-  seed, failed sample fetch, missing Web Crypto, failed clean decode, one glyph per frame status.
+- `e2e/fixes.spec.ts` (10 checks): zero-sample WAV in Recover and Lab, stage tracker states, unmeasured speed, Lab run
+  seed, failed sample fetch, missing Web Crypto, failed clean decode, one glyph per frame status, and the slide
+  switch knob staying in its track in both states.

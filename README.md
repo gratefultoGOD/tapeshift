@@ -81,7 +81,8 @@ Details: [format and DSP design](.kiro/specs/audio-codec/design.md) ·
 
 From [docs/robustness-report.md](docs/robustness-report.md) and [docs/verification.md](docs/verification.md):
 
-- 324 fast + 34 slow Vitest tests and 15 Playwright checks pass (6 journeys + 9 checks for the fixed bugs).
+- 324 fast + 34 slow Vitest tests and 16 Playwright checks pass (6 journeys, 9 checks for the fixed bugs, 1 for the
+  slide switch).
 - Reed-Solomon outcomes match the Python `reedsolo` 1.7.0 reference on 120 vectors; Argon2id matches `argon2-cffi`.
 - In white noise, the Reliable profile recovered every trial down to −3 dB SNR and the Fast profile down to 0 dB SNR.
   The measured bit error rate follows non-coherent FSK theory.

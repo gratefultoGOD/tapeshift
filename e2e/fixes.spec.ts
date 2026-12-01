@@ -137,6 +137,25 @@ test('Bug 8: Signal Lab reports a failed clean decode and still shows the damage
   await expect(page.getByText('Recovered and verified')).toBeVisible({ timeout: 60_000 });
 });
 
+test('slide switch: the knob sits left when off, right when on, and never leaves its track', async ({ page }) => {
+  await page.goto('/');
+  const track = page.getByRole('switch', { name: /Password protection/ });
+  const knob = track.locator('[data-knob]');
+  const place = async () => {
+    await page.waitForTimeout(250); // let the slide transition finish
+    const t = (await track.boundingBox())!;
+    const k = (await knob.boundingBox())!;
+    expect(k.x).toBeGreaterThanOrEqual(t.x);
+    expect(k.x + k.width).toBeLessThanOrEqual(t.x + t.width + 0.5);
+    return k.x + k.width / 2 < t.x + t.width / 2 ? 'left' : 'right';
+  };
+  await expect(track).toHaveAttribute('aria-checked', 'false');
+  expect(await place()).toBe('left');
+  await track.click();
+  await expect(track).toHaveAttribute('aria-checked', 'true');
+  expect(await place()).toBe('right');
+});
+
 test('Bug 9: every frame status has its own shape', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('tab', { name: /Recover from Tape/ }).click();

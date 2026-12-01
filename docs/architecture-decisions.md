@@ -89,7 +89,7 @@ Each entry lists the decision, the alternatives considered, and the evidence. Fo
 - **Why:** Kiroween asks for something wicked, and the product rules ask for honest, measured metrics. An instrument
   panel satisfies both, and for a Resurrection entry the resurrected machine is the most fitting look. The design was
   first aimed at Costume Contest; the entry stays in Resurrection (one category per submission).
-- **Evidence:** 15 Playwright checks pass on the redesign, including the 390 px layout, zero console errors and one
+- **Evidence:** 16 Playwright checks pass on the redesign, including the 390 px layout, zero console errors and one
   glyph per frame status; motion stops under `prefers-reduced-motion`; screenshots in `docs/screenshots/`.
 
 ## Known risks

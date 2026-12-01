@@ -165,11 +165,13 @@ export function Toggle({ checked, onChange, label, id }: { checked: boolean; onC
         onClick={() => onChange(!checked)}
         className="well relative h-7 w-12 shrink-0 rounded-md"
       >
+        {/* left-0 matters: without it a button centres its absolute child, so the knob started in the middle. */}
         <span
+          data-knob=""
           className={cx(
-            'absolute top-1 h-5 w-5 rounded-[3px] border border-black transition-transform',
+            'absolute top-1 left-0 h-5 w-5 rounded-[3px] border border-black transition-transform',
             'bg-[linear-gradient(180deg,#e0d8c6,#8a8478_48%,#2c2925_49%,#2c2925_52%,#8a8478_53%,#c5bead)] shadow-[0_2px_3px_rgba(0,0,0,0.7)]',
-            checked ? 'translate-x-[22px]' : 'translate-x-1',
+            checked ? 'translate-x-6' : 'translate-x-1',
           )}
         />
       </button>

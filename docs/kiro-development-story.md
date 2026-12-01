@@ -232,6 +232,10 @@ Screenshots from these runs were reviewed by the agent and led to design fixes:
   height of the first screen (a fixed background layer). The background now scrolls with the page.
 - Nine more Playwright checks cover the fixed bugs. One of them is a responsiveness probe: the page must answer
   within 5 s after a WAV with no samples is dropped in, which the unfixed build could not do.
+- **What the screenshots missed:** after publishing, the owner noticed that the password switch showed its knob on the
+  right while it was off, and slid it out of the track when on. The knob was absolutely positioned without `left`, so
+  the button centred it; the agent's screenshots had only shown the switch in passing. Fixed, and a Playwright check
+  now measures the knob inside its track in both states.
 
 ## 9. Not used
 

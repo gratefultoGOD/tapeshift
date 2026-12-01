@@ -89,7 +89,7 @@ SVG and CSS drawn for this project; there are no web fonts, images from elsewher
   Content-Security-Policy; no backend.
 - **Verification.**
   - 324 fast and 34 slow Vitest tests, with 16 fast-check property checks.
-  - 15 Playwright checks in Chrome (6 journeys and 9 checks for fixed bugs).
+  - 16 Playwright checks in Chrome (6 journeys, 9 checks for fixed bugs, 1 for the slide switch).
   - Reed-Solomon checked against Python `reedsolo` vectors and Argon2id against `argon2-cffi` vectors.
   - A seeded benchmark whose measured bit error rate follows non-coherent FSK theory.
   - A golden baseline of 67 decodes that proves bug fixes changed nothing else.

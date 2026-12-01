@@ -20,7 +20,7 @@ npm run bench       # regenerates docs/robustness-report.md
 | Fast tests (18 files) | `npm run test:fast` | **324 passed** (~3.1 s) |
 | Slow tests (4 files) | `npx vitest run --project slow` | **34 passed** (~14 s) |
 | Production build | `npm run build` | pass (JS 317 kB, 100 kB gzip; CSS 42 kB, 9 kB gzip; worker 78 kB) |
-| Browser checks | `npm run test:e2e` | **15 passed** (6 journeys + 9 fix checks; 21.9 s of tests with 2 workers, after the build) |
+| Browser checks | `npm run test:e2e` | **16 passed** (6 journeys + 9 fix checks + 1 slide-switch check; 24.2 s of tests with 2 workers, after the build) |
 
 ## Robustness and honesty fixes (2026-11-29)
 
@@ -98,7 +98,7 @@ The input was 4,096 bytes from `System.Random(2026)`. The same proof runs automa
 | Argon2id | 4 `argon2-cffi` 25.1.0 vectors including the default cost (64 MiB, t=3) | `crypto.test.ts` | pass |
 | Statelessness | encode and decode in separate OS processes; encode in one browser context, decode in a brand-new context; real page reload in the guided demo | `cli.slow.test.ts`, `e2e/journey.spec.ts` | pass |
 | Determinism | identical WAV bytes for repeated encodes; identical impaired samples for the same seed | `roundtrip.test.ts`, `impairments.test.ts` (Property 5) | pass |
-| UI / e2e | encode → download → new context → decode → download → SHA-256 compare; demo with reload; sample recordings; Signal Lab success + honest failure; password locked/wrong/right; 390 px mobile layout without horizontal overflow; no console errors | `e2e/journey.spec.ts`, `e2e/fixes.spec.ts` | 15/15 pass |
+| UI / e2e | encode → download → new context → decode → download → SHA-256 compare; demo with reload; sample recordings; Signal Lab success + honest failure; password locked/wrong/right; 390 px mobile layout without horizontal overflow; no console errors | `e2e/journey.spec.ts`, `e2e/fixes.spec.ts` | 16/16 pass |
 | Estimates | pre-encode duration, WAV size and frame counts equal the real encode (plain and encrypted) | `encoder.test.ts` | pass |
 | Metrics honesty | SNR estimate within 1.5 dB of the simulated SNR at 3, 10, 20 dB; speed estimate within 0.001; speed reported only when the leader was measured | `robustness.slow.test.ts`, `decoder.test.ts` | pass |
 | Codec module units | GF(2^8) field axioms (fast-check), byte reader/writer bounds, modulator layout and phase continuity, discriminator and timing recovery, FFT against a direct DFT, decoder report consistency | `gf256`, `bytes`, `modulator`, `demodulator`, `analysis`, `decoder` `.test.ts` | pass |
@@ -151,5 +151,6 @@ Two clean-context reviews ran as Kiro sub-agents using the briefs in `.kiro/agen
 | GitHub license detection | MIT |
 | Live site smoke test in Chrome: HTTP 200, CSP meta with `connect-src 'self'`; encode the sample note → download → decode in a fresh browser context → download | recovered; SHA-256 equal to `public/samples/field-notes.txt`; zero console errors |
 | Live site: bundled "Worn recording" sample | recovered, zero console errors |
+| Slide switch (reported by the owner on the live site): the knob sat on the right while off and slid out of its track when on, because the absolutely positioned knob had no `left` and the button centred it | fixed (`left-0`, 4 px travel margins); `e2e/fixes.spec.ts` measures the knob inside the track in both states |
 
 Live URL: https://gratefultogod.github.io/tapeshift/
