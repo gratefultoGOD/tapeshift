@@ -3,10 +3,10 @@
 **Category:** Resurrection · **Bonus:** Best Student Project (Resurrection)
 **Tagline:** A haunted 1970s data recorder that turns files into sound and raises them back, byte for byte.
 
-**Links (filled in at publishing):**
-- Live app: `<DEPLOYMENT URL>`
-- GitHub: `<PUBLIC REPO URL>`
-- Video: `<YOUTUBE URL>`
+**Links:**
+- Live app: https://gratefultogod.github.io/tapeshift/
+- GitHub: https://github.com/gratefultoGOD/tapeshift
+- Video: `<YOUTUBE URL>` (owner adds it after uploading)
 
 The headings below follow Devpost's project-story template, so each section can be pasted as it is.
 

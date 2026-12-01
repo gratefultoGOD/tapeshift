@@ -141,4 +141,15 @@ Two clean-context reviews ran as Kiro sub-agents using the briefs in `.kiro/agen
 - Wow and flutter, tape stretch, azimuth error.
 - Screen-reader pass (NVDA/VoiceOver) and a physical phone. Mobile layout is checked only in a 390 px emulated viewport.
 - Firefox and Safari (the e2e suite uses Chrome).
-- The GitHub Actions workflows in `.github/workflows/` have not run yet (no remote).
+
+## Published build (2026-12-01)
+
+| Check | Result |
+| --- | --- |
+| CI (`ci.yml`, Node 22 on `ubuntu-latest`, `npm ci` + `npm run verify`), first push of `main` | pass ([run](https://github.com/gratefultoGOD/tapeshift/actions/runs/46649082274)) |
+| Deploy to GitHub Pages (`deploy-pages.yml`, same verify gate, then upload and deploy) | pass ([run](https://github.com/gratefultoGOD/tapeshift/actions/runs/46649135840)) |
+| GitHub license detection | MIT |
+| Live site smoke test in Chrome: HTTP 200, CSP meta with `connect-src 'self'`; encode the sample note → download → decode in a fresh browser context → download | recovered; SHA-256 equal to `public/samples/field-notes.txt`; zero console errors |
+| Live site: bundled "Worn recording" sample | recovered, zero console errors |
+
+Live URL: https://gratefultogod.github.io/tapeshift/

@@ -12,7 +12,7 @@ Everything runs in the browser. Nothing is uploaded, and there are no accounts o
 > Built for **Kiroween 2026**, category **Resurrection**, with Kiro. The `.kiro/` folder holds the specs, steering,
 > hooks and agent definitions used to build it; see [docs/kiro-development-story.md](docs/kiro-development-story.md).
 
-**Live demo:** _URL to be added after the owner authorizes deployment._
+**Live demo:** https://gratefultogod.github.io/tapeshift/ · **Source:** https://github.com/gratefultoGOD/tapeshift
 
 ![Store to Tape](docs/screenshots/02-store-result.png)
 

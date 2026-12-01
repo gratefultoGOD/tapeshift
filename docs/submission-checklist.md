@@ -36,10 +36,10 @@ Status key: ✅ done in the repo · 🟡 prepared, needs an owner action · ⬜ 
 | 2 | Runs consistently and works as shown in the video and description | ✅ | `docs/verification.md` (324 fast + 34 slow tests, 15 e2e checks) |
 | 3 | New project made during the submission period; disclose pre-existing code | ✅ | Git history starts 2026-11-19; third-party libraries listed in README and `devpost-description.md` |
 | 4 | Text description of features and functionality | 🟡 | `docs/devpost-description.md`, in Devpost's section order; owner pastes it |
-| 5 | URL to the working app, free for judges | 🟡 | Publishing step 4 below |
+| 5 | URL to the working app, free for judges | ✅ | https://gratefultogod.github.io/tapeshift/ (GitHub Pages, deployed and smoke-tested on 2026-12-01) |
 | 6 | Demo video < 3 minutes, public on YouTube, showing the app running on its platform | ⬜ | Owner records it with `docs/demo-script.md`. No third-party trademarks or copyrighted music |
-| 7 | Public GitHub repository (not GitLab or Bitbucket) with all source, assets and instructions | 🟡 | Ready locally; publishing steps 1–2 |
-| 8 | Open-source license detectable in GitHub's About section | 🟡 | `LICENSE` (MIT) at the root; check that GitHub shows "MIT license" after pushing |
+| 7 | Public GitHub repository (not GitLab or Bitbucket) with all source, assets and instructions | ✅ | https://github.com/gratefultoGOD/tapeshift (public, `main` pushed; CI passed) |
+| 8 | Open-source license detectable in GitHub's About section | ✅ | GitHub detects `LICENSE` as MIT |
 | 9 | `/.kiro` directory at the repo root, **not** gitignored | ✅ | 23 files (`git ls-files .kiro` after the last commit); `.gitignore` has a note not to ignore it |
 | 10 | Kiro usage write-up | ✅ | `docs/kiro-development-story.md`, with a section for each topic the rules list (IDE/CLI/Web/Crew, custom agents, hooks, specs, steering, MCP, PBT, powers) |
 | 11 | Identify category and bonus prizes | 🟡 | Owner selects Resurrection and Best Student Project: Resurrection in the form |
@@ -61,18 +61,19 @@ Status key: ✅ done in the repo · 🟡 prepared, needs an owner action · ⬜ 
 
 ## Publishing steps
 
-1. **GitHub repository:** create a public repository (for example `tapeshift`) with no README, license or
-   `.gitignore` (the repo already has them).
-2. **Push:** add it as `origin` and push `main`. GitHub then runs `ci.yml` (`npm run verify` on Node 22) for the
-   first time.
-3. **Pages:** Settings → Pages → Source: **GitHub Actions**.
-4. **Deploy:** Actions → **Deploy to GitHub Pages** → Run workflow. The site appears at
-   `https://<user>.github.io/<repo>/`. Then put the URL into README ("Live demo") and the Devpost draft.
-5. **Check the live site** in a private window: the 60-second demo end to end, and a WAV downloaded from the live site
-   decoded in a second browser.
-6. **Video:** record with `docs/demo-script.md`, upload to YouTube as public, check it plays signed out and runs under
-   3:00.
-7. **Devpost:** fill in every field from the table above and submit before the internal deadline.
+Steps 1–5 were done on 2026-12-01 with the owner's approval (GitHub CLI signed in as the owner).
+
+1. ✅ **GitHub repository:** https://github.com/gratefultoGOD/tapeshift (public, with description, topics and the live
+   URL in the About section).
+2. ✅ **Push:** `main` pushed. The first `ci.yml` run (`npm run verify` on Node 22) passed.
+3. ✅ **Pages:** enabled with GitHub Actions as the source.
+4. ✅ **Deploy:** **Deploy to GitHub Pages** ran and passed. To redeploy after a change: Actions → Deploy to GitHub
+   Pages → Run workflow (or `gh workflow run deploy-pages.yml`).
+5. ✅ **Live site checked** in Chrome: encode → download → decode in a fresh browser context; the recovered file's
+   SHA-256 equals the original. The bundled worn sample decodes. No console errors.
+6. ⬜ **Video:** record with `docs/demo-script.md` against the live URL, upload to YouTube as public, check it plays
+   signed out and runs under 3:00.
+7. ⬜ **Devpost:** fill in every field from the table above and submit before the internal deadline.
 
 ## Best Student Project: Resurrection (bonus)
 
@@ -101,10 +102,10 @@ npm run test:e2e
 npm run bench        # refresh docs/robustness-report.md if the codec changed
 ```
 
-- [ ] All commands pass on the final commit
-- [ ] The GitHub Actions run of `ci.yml` is green
-- [ ] The deployed URL works in a private window
-- [ ] README "Live demo" line updated with the real URL
+- [x] All commands pass on the final commit (local run and CI)
+- [x] The GitHub Actions run of `ci.yml` is green
+- [x] The deployed URL works (checked in fresh browser contexts)
+- [x] README "Live demo" line updated with the real URL
 - [ ] Video is public and plays without signing in; its length is under 3:00
 - [ ] Devpost fields complete, category and bonus selected
 - [ ] No personal data in the repo or in commit metadata you do not want public (`git log --format='%an <%ae>'`)
@@ -112,4 +113,5 @@ npm run bench        # refresh docs/robustness-report.md if the codec changed
 ## Agent boundaries
 
 The agent does not push, deploy, publish, upload or submit anything without the owner's explicit approval for that
-step.
+step. The owner approved the repository, push and Pages deployment on 2026-12-01. The video upload and the Devpost
+submission stay with the owner.

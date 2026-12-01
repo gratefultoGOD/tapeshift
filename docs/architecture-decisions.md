@@ -72,7 +72,8 @@ Each entry lists the decision, the alternatives considered, and the evidence. Fo
 
 - Vite 8, React 19, Tailwind 4, Vitest 5, Playwright with the locally installed Chrome.
 - TypeScript pinned to 6.0.x because typescript-eslint 8.73 supports `<6.1` (npm's latest TypeScript is 7.0.2).
-- Development ran on Node 26.8.0-alpha; `engines` allows Node ≥ 22.12 (the CI workflow uses Node 22, not yet run).
+- Development ran on Node 26.8.0-alpha; `engines` allows Node ≥ 22.12. The CI workflow runs on Node 22 and passed on
+  its first run (2026-12-01).
 
 ## AD-10 Interface: a costume in which every spooky part is an instrument
 
@@ -101,4 +102,4 @@ Each entry lists the decision, the alternatives considered, and the evidence. Fo
 | Audio cut right after the last frame | Last frame lost (found as Bug 10) | Half-window rule for the final symbol; tested for cuts E+0 to E+3 in `decoder.test.ts` |
 | Frame-status lane above the decode waveform | Colour only | The frame map under it carries one glyph per status; the lane itself was left out of the bugfix scope |
 | Lossy re-encoding (MP3/AAC) | Not accepted directly | User must convert to WAV; limitation stated in the UI |
-| Node 26 alpha used locally | Tooling differences on LTS | CI workflow on Node 22 prepared, not run yet |
+| Node 26 alpha used locally | Tooling differences on LTS | CI on Node 22 (Ubuntu) passed on the first push; the golden baseline test compares floats within a tolerance so engine differences cannot break it |
